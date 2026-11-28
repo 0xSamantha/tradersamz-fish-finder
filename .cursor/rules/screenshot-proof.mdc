@@ -1,12 +1,41 @@
 ---
-description: Never claim a UI change works without before/after screenshots of every view touched
+description: 'Prove UI changes with before/after screenshots; copy-only text edits are exempt and commit as "not visually verified"'
 alwaysApply: true
 ---
 
 # Prove UI changes with before/after screenshots
 
 Applies to anything that can change what a person sees: HTML, CSS, client JS, server code that shapes
-rendered data, and data files that feed the UI. Not needed for pure logic with no visible surface.
+rendered data, and data files that feed the UI. Not needed for pure logic with no visible surface, and
+not needed for **copy-only edits** — see the fast path below.
+
+## Fast path: copy-only edits
+
+A change is copy-only when it alters the characters inside an element that already exists, in the place it
+already occupies, and touches nothing else. Copy-only commits do not need before/after screenshots.
+
+**No screenshot needed**
+
+- spelling, grammar, punctuation, casing or wording of visible text: headings, labels, button text,
+  `<small>`/`<p>` copy, `<title>`, `<meta name="description">`, `alt`, `title`, `aria-label`
+- CSS comments
+- a text-only edit to a data file the UI prints verbatim (a lake name, a species blurb)
+
+**Still needs the full loop**
+
+- adding, deleting, moving, wrapping or re-nesting an element — even one that only held copy. Losing a
+  single badge from the top bar re-flowed the whole header.
+- anything a selector, id, class, attribute or test depends on
+- any CSS that can move or repaint: display, position, flex/grid, width/height, padding, margin, font-size,
+  line-height, letter-spacing, colour, background, border, overflow, z-index
+- copy that can change its own box: longer than the space it has, a `nowrap` container, a fixed width or
+  height, an ellipsis. If you cannot tell from the CSS whether it wraps, shoot it.
+
+**What replaces the screenshot.** Confirm the new string is live in the served page
+(`curl -s http://127.0.0.1:<port>/ | grep 'the new text'`) or diff the file, run the tests, then say in the
+commit and in the report that the change was **copy only, not visually verified**, naming the layout risk
+you ruled out ("same length class, single-line container, no selector or test reads the old text"). That
+sentence is the substitute for the image — the visual claim stays unmade.
 
 ## The loop
 
@@ -20,7 +49,8 @@ rendered data, and data files that feed the UI. Not needed for pure logic with n
    region you did not mean to touch is a regression.
 6. Anything worse, broken, misaligned, or off by a pixel: **fix it and re-shoot** before reporting.
    The "after" image in the report must be the fixed one.
-7. **Never** say it works, looks right, or is done without an image that proves it.
+7. **Never** say it works, looks right, or is done without an image that proves it — copy-only edits are
+   exempt from the image, not from saying they went unverified.
 
 ## Taking the screenshots (macOS, Chrome installed)
 
@@ -43,7 +73,8 @@ npm start &                                   # or the project's dev server
 ## Honesty rules
 
 - If you cannot screenshot (no browser, no server, no permission), say exactly that and label the
-  change **unverified**. Do not substitute tests for a screenshot, and do not claim success.
+  change **unverified**. Do not substitute tests for a screenshot (the copy-only fast path above is the
+  one exception, and it too is reported as not visually verified), and do not claim success.
 - A screenshot you only describe, and a claim like "should look right now", cannot come back red — they
   are not evidence.
 - A test passing is not visual evidence. A screenshot is not evidence for an API contract. Use each
