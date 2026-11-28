@@ -24,7 +24,7 @@ No build step, no framework, no runtime dependencies. `node:http` + vanilla JS +
 node --version   # 20 or newer
 npm start        # http://127.0.0.1:3000
 npm run dev      # same, with --watch
-npm test         # 85 tests, no network required
+npm test         # no network required
 ```
 
 `PORT` and `HOST` are respected:
@@ -32,6 +32,27 @@ npm test         # 85 tests, no network required
 ```bash
 PORT=8080 HOST=0.0.0.0 npm start
 ```
+
+Port 3000 is the default, so on a machine that already has something there you get
+`Port 3000 is already in use` and a suggestion — pick a free one:
+
+```bash
+PORT=3001 npm start
+```
+
+### Editing the UI with Live Server
+
+`web/` is plain HTML/CSS/JS, so VS Code Live Server can serve it on 5501 with live
+reload. It cannot answer `/api/*` by itself, so `.vscode/settings.json` proxies
+`/api` to `http://127.0.0.1:3001/api` and sets the server root to `web/`. Start the
+Node server on 3001 first:
+
+```bash
+PORT=3001 npm run dev
+```
+
+If the API is not reachable the dashboard no longer sits on a loading shimmer — it
+says the data layer is not running and offers a Retry.
 
 ## Command line
 

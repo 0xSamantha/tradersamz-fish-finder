@@ -1,5 +1,7 @@
 import test, { before, after } from 'node:test';
 import assert from 'node:assert/strict';
+import { spawn } from 'node:child_process';
+import { createServer as createNetServer } from 'node:net';
 
 import { createServer } from '../server/index.js';
 
@@ -239,4 +241,31 @@ test('HEAD returns headers without a body', async () => {
   assert.equal(res.status, 200);
   const text = await res.text();
   assert.equal(text, '');
+});
+
+test('a busy port prints a hint instead of an EADDRINUSE stack', async () => {
+  // Port 3000 is the default and shared machines are full of dev servers, so
+  // start() has to say which port is taken and how to move — not crash opaquely.
+  const blocker = createNetServer();
+  await new Promise((resolve) => blocker.listen(0, '127.0.0.1', resolve));
+  const { port } = blocker.address();
+
+  const entry = new URL('../server/index.js', import.meta.url).href;
+  const script = `const m = await import(${JSON.stringify(entry)}); m.start({ port: ${port}, host: '127.0.0.1' });`;
+  const child = spawn(process.execPath, ['--input-type=module', '-e', script], {
+    stdio: ['ignore', 'ignore', 'pipe'],
+  });
+
+  let stderr = '';
+  child.stderr.setEncoding('utf8');
+  child.stderr.on('data', (chunk) => {
+    stderr += chunk;
+  });
+  const code = await new Promise((resolve) => child.on('exit', resolve));
+  await new Promise((resolve) => blocker.close(resolve));
+
+  assert.equal(code, 1, 'a failed listen must exit non-zero');
+  assert.match(stderr, new RegExp(`Port ${port} is already in use`));
+  assert.match(stderr, new RegExp(`PORT=${port + 1} npm start`));
+  assert.doesNotMatch(stderr, /node:internal|Emitted 'error' event/);
 });

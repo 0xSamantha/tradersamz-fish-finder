@@ -281,6 +281,19 @@ export function createServer() {
 
 export function start({ port = Number(process.env.PORT ?? 3000), host = process.env.HOST ?? '127.0.0.1' } = {}) {
   const server = createServer();
+
+  // A busy port is the most likely thing to go wrong in a dev machine full of
+  // other servers, so say which port and what to do instead of dumping a stack.
+  server.on('error', (err) => {
+    if (err.code === 'EADDRINUSE') {
+      console.error(`Port ${port} is already in use on ${host}.`);
+      console.error(`  Another app owns it — pick a free port:  PORT=${port + 1} npm start`);
+    } else {
+      console.error(`Could not start the server: ${err.message}`);
+    }
+    process.exitCode = 1;
+  });
+
   server.listen(port, host, () => {
     const addr = server.address();
     const shown = typeof addr === 'object' && addr ? `${addr.address}:${addr.port}` : String(port);

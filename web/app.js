@@ -168,6 +168,7 @@ async function selectLake(lakeId, { updateHash = true } = {}) {
 
   const hero = $('#lake-hero');
   hero.classList.add('skeleton');
+  hero.classList.remove('hero-offline');
   hero.replaceChildren();
 
   renderRail();
@@ -186,7 +187,7 @@ async function selectLake(lakeId, { updateHash = true } = {}) {
     if (updateHash) syncHash();
     window.scrollTo({ top: 0, behavior: 'smooth' });
   } catch (err) {
-    toast(err.message);
+    renderOffline(err, `Could not load ${lake.shortName}`);
   }
 }
 
@@ -226,6 +227,7 @@ function renderHero() {
   if (!day || !detail) return;
 
   hero.classList.remove('skeleton');
+  hero.classList.remove('hero-offline');
 
   const facts = h(
     'dl',
@@ -1285,9 +1287,71 @@ function renderResearch(report) {
 
 // -------------------------------------------------------------------- boot
 
+let clockTimer = null;
+
+/** Put the shell back into its loading state, for the retry path. */
+function loadingState() {
+  const rail = $('#lake-rail');
+  if (rail) rail.replaceChildren(h('p', { class: 'muted small', text: 'Loading lakes…' }));
+  const hero = $('#lake-hero');
+  if (hero) {
+    hero.classList.add('skeleton');
+    hero.classList.remove('hero-offline');
+    hero.replaceChildren();
+  }
+}
+
+/**
+ * The skeleton shimmered forever whenever the API was unreachable — which is
+ * exactly what a static file server (Live Server) looks like: the page loads,
+ * every /api call 404s, and nothing fills in. Say so instead, and offer a retry.
+ */
+function renderOffline(err, headline = 'The data layer is not running') {
+  if (!state.lakes.length) {
+    const rail = $('#lake-rail');
+    if (rail) {
+      rail.replaceChildren(
+        h('p', { class: 'muted small', text: 'No lakes listed — the API did not answer.' }),
+      );
+    }
+  }
+
+  const hero = $('#lake-hero');
+  if (!hero) return;
+  hero.classList.remove('skeleton');
+  hero.classList.add('hero-offline');
+  hero.replaceChildren(
+    h('p', { class: 'eyebrow', text: 'Dashboard offline' }),
+    h('h1', { text: headline }),
+    h('p', { class: 'hero-sub', text: `The page loaded, but ${err.message}` }),
+    h(
+      'p',
+      { class: 'hero-rec' },
+      'Every number here comes from the Node server in server/ — this page cannot compute them on its own. Start it, then retry:',
+    ),
+    h(
+      'div',
+      { class: 'hero-actions' },
+      h('code', { class: 'mono', text: 'npm start' }),
+      h('button', { type: 'button', text: 'Retry', onclick: retryBoot }),
+    ),
+    h(
+      'p',
+      { class: 'small muted' },
+      'If port 3000 is taken by another app, use PORT=3001 npm start. Serving web/ with a static file server alone will always land here.',
+    ),
+  );
+}
+
+async function retryBoot() {
+  loadingState();
+  const ok = await boot();
+  if (!ok) toast('Still no answer from the API — is the server running?');
+}
+
 async function boot() {
   tickClock();
-  setInterval(tickClock, 30_000);
+  if (!clockTimer) clockTimer = setInterval(tickClock, 30_000);
 
   try {
     const [lakesBody, todayBody] = await Promise.all([api('/api/lakes'), api('/api/today')]);
@@ -1314,8 +1378,10 @@ async function boot() {
     await selectLake(wanted, { updateHash: false });
     syncHash();
   } catch (err) {
-    toast(`Could not load the dashboard: ${err.message}`);
+    renderOffline(err);
+    return false;
   }
+  return true;
 }
 
 window.addEventListener('hashchange', () => {
