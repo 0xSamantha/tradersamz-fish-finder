@@ -1,0 +1,52 @@
+---
+description: Never claim a UI change works without before/after screenshots of every view touched
+alwaysApply: true
+---
+
+# Prove UI changes with before/after screenshots
+
+Applies to anything that can change what a person sees: HTML, CSS, client JS, server code that shapes
+rendered data, and data files that feed the UI. Not needed for pure logic with no visible surface.
+
+## The loop
+
+1. **Before editing** — start the app and screenshot every view you are about to touch. "View" means:
+   the route, each tab/modal state you change, empty/loading/error states, and a narrow (~390px) width.
+   Save as `<view>-before.png`.
+2. Make the change.
+3. **After editing** — restart, screenshot the *same* views at the same size. Save as `<view>-after.png`.
+4. Show before and after **side by side, per view**, then list what changed, **one line each**.
+5. Compare geometry, not vibes: diff the probe rects you captured (x/y/width/height). Any shift in a
+   region you did not mean to touch is a regression.
+6. Anything worse, broken, misaligned, or off by a pixel: **fix it and re-shoot** before reporting.
+   The "after" image in the report must be the fixed one.
+7. **Never** say it works, looks right, or is done without an image that proves it.
+
+## Taking the screenshots (macOS, Chrome installed)
+
+```bash
+npm start &                                   # or the project's dev server
+"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" \
+  --headless=new --disable-gpu --hide-scrollbars --window-size=1440,2200 \
+  --virtual-time-budget=4000 --screenshot=/tmp/home-before.png http://127.0.0.1:3000/
+```
+
+- Prefer deep links (`#lake=murray&tab=research`, `?tab=…`, separate routes) over clicking: one
+  command per view, reproducible between the two runs.
+- Views that only exist after a click need CDP (`--remote-debugging-port=9333`, `Emulation.*` +
+  `Runtime.evaluate` to click, `Page.captureScreenshot` with `captureBeyondViewport`). Node's
+  built-in `WebSocket` is enough — no Puppeteer.
+- Use `deviceScaleFactor: 1` so 1px is 1px, and wait for the data to land (poll for a rendered
+  selector) before capturing, or you will screenshot a skeleton and call it a bug.
+- Keep the width identical between before and after. A different width is not a comparison.
+
+## Honesty rules
+
+- If you cannot screenshot (no browser, no server, no permission), say exactly that and label the
+  change **unverified**. Do not substitute tests for a screenshot, and do not claim success.
+- A screenshot you only describe, and a claim like "should look right now", cannot come back red — they
+  are not evidence.
+- A test passing is not visual evidence. A screenshot is not evidence for an API contract. Use each
+  for what it can actually prove.
+- If the before-state no longer exists (change already applied, no VCS), say so and show the next
+  best pair: current → fixed, with the defects named.

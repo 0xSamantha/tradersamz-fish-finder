@@ -1,0 +1,34 @@
+---
+description: Answer questions about any repo from GitHub (0xSamantha) rather than a local folder
+alwaysApply: true
+---
+
+# Read from GitHub, not from disk
+
+The source of truth for my projects is GitHub, account `0xSamantha`. `gh` is installed and authenticated.
+Local folders are working copies that drift, and the same project exists in several places on this machine —
+a Desktop copy, a Downloads copy, an old `Projects` clone. Whichever one you find first is not evidence.
+
+## How to look
+
+```bash
+gh repo list 0xSamantha --limit 100                          # which repos exist
+gh repo view 0xSamantha/<repo>                               # description, default branch, URL
+gh api repos/0xSamantha/<repo>/contents/<path> -q .content | base64 -d   # a file, as committed
+gh api "repos/0xSamantha/<repo>/commits?per_page=30" \
+  -q '.[] | "\(.sha[0:7]) \(.commit.author.date[0:10]) \(.commit.message)"'
+gh api "repos/0xSamantha/<repo>/commits?path=<path>&per_page=10"        # history of one file
+```
+
+## Reading a local clone
+
+Only after proving it matches the remote: `git fetch` then `git status -sb`, or `git ls-remote <remote> <branch>`
+against local `HEAD`. If they differ, say so and answer from the remote — do not report the local state as the
+project's state.
+
+## Limits
+
+- If the repo is private or `gh` fails, report the failure. Never substitute a local copy silently.
+- A read-only question does not authorise cloning, pulling, committing or pushing.
+- If I name a local path, read that path. This rule covers "what does my project do / did I ever…", not "look at
+  this file here".

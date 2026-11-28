@@ -1,0 +1,55 @@
+---
+description: Write the contract (goal, output, scope, never, done_when) before multi-step work
+alwaysApply: true
+---
+
+# Contract before work
+
+Applies to any task that spans more than one edit, more than one file, or more than a few minutes.
+A request in chat is soft: fill the gaps with your own guess and you will complete your guess and call
+it success.
+
+## Write it down first
+
+```
+CONTRACT
+  goal       one sentence, in the user's words
+  output     the artifact and its shape (one file / one diff / one report)
+  scope      the paths you may write
+  never      the paths and behaviors you must not touch
+  done_when  observations that would have been RED if the work had failed
+```
+
+- `scope` and `never` come from the user. If the request does not say, ask — the whole repo is not yours.
+- `done_when` is the load-bearing line. If you cannot write it, you cannot finish; you can only stop and ask.
+- `done_when` must be observable from outside your own reasoning: a command's exit code, a string in the
+  rendered output, a file's contents, a diff. "Tests should pass" is a wish, not a check.
+
+## The red test
+
+For every piece of evidence, ask whether it could have come back red.
+
+| evidence | can it say no? |
+| --- | --- |
+| exit code of a test that existed before the change | yes |
+| the rendered page containing the string you claim it contains | yes |
+| a screenshot you describe instead of showing | never |
+| "should work now", "looks right to me" | never |
+
+Evidence that cannot fail is decoration. Do not present it as proof.
+
+## State outside the conversation
+
+Multi-session work keeps a `PROGRESS.md`: done, current, decisions, dead ends, blocked. If it is not in a
+file it did not happen — the next session must resume from files, not from a memory of this chat.
+
+## Exits
+
+Stop and escalate instead of retrying: the same error twice, a budget you stated at the start, or a
+decision you are not allowed to make. A third attempt with the same information is not a new attempt —
+a fact is missing that only a human or a new observation can supply.
+
+## Before blaming the model
+
+Could it see the fact? Could it take the action? Could it tell it was wrong? Any "no" is a harness gap —
+contract, map, tool, permission, or check. Fix that part, not the model.

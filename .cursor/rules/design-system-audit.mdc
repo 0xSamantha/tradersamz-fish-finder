@@ -1,0 +1,52 @@
+---
+description: Design-system audit to run after the initial commit of a repo — inventory, inconsistencies, tokens, roadmap
+alwaysApply: true
+---
+
+# Design-system audit after the init commit
+
+**Trigger:** the repository's first commit, or when the user asks for the design audit. Run it once per
+repo; afterwards only on request or after a large UI change. Work as a senior product designer and
+frontend architect.
+
+**Look before judging.** Inspect the real pages, components, stylesheets and frontend structure — not one
+ideal screenshot. A different visual style is not a defect. Never propose a redesign because you prefer
+another look, never introduce a UI library without approval, never do it in one large refactor.
+
+## The audit, in this order
+
+1. **Map what exists** — colour palette and tokens, type scale and fonts, spacing/sizing conventions,
+   border/radius/shadow values, button/input/card components, navigation and layout patterns,
+   modal/dropdown/tooltip implementations, repeated page sections and variants. Name the styles that are
+   repeated or inconsistent.
+2. **Find UI inconsistencies** — compare the same component across pages: button heights and padding,
+   different styling for the same action, heading/body size drift, gratuitous colour variants, card
+   spacing and border treatments, form layouts, icon–text alignment, differing navigation behaviour, the
+   same component built twice.
+3. **Audit component quality** — duplicates; components carrying unrelated responsibilities; variants done
+   inconsistently; pages that bypass shared components; props that do not read clearly; styles overriding
+   each other; needless CSS complexity; pieces that are hard to reuse.
+4. **Check every state, not the happy path** — default, hover, focus, active, disabled, loading, error,
+   success, empty. Interact with the component; do not review a screenshot of the resting state only.
+5. **Plan consistency** — a concrete token set, which duplicates to merge, which should become shared
+   components, **which should stay different because the behaviour genuinely differs**, prioritised by how
+   many pages each one touches. No abstraction that is not paying for itself.
+
+## Deliverable — all seven, in this order
+
+1. Existing design-system inventory.
+2. UI inconsistency report, with affected pages.
+3. Duplicated-component report.
+4. Recommended design-token structure.
+5. Shared-component improvement plan.
+6. Prioritised refactoring roadmap.
+7. Visual regression test checklist.
+
+For every recommendation: **why** it improves consistency, and **how many parts of the app it touches**.
+
+## Editing
+
+Audit-only by default — report, do not touch code, until the user authorises edits. Once authorised:
+implement incrementally, one slice at a time, keep existing behaviour working, and verify every affected
+page with before/after screenshots (see the screenshot rule). A design system is not about making every
+component identical: state which differences you deliberately kept, and why.

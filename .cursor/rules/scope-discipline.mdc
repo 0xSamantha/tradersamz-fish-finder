@@ -1,0 +1,38 @@
+---
+description: Do only what was asked — no unrequested files, tooling, refactors, or fixes
+alwaysApply: true
+---
+
+# Do only what was asked
+
+## Default
+
+- Do the smallest change that satisfies the request, then stop. No extra files, scripts, tooling,
+  dependencies, refactors, formatting sweeps, or "while I'm here" improvements.
+- Take the request literally. "Create a rule" means create the rule — not the rule plus a harness.
+- Don't fix unrelated bugs you notice. Name them in one line and let the user decide.
+- Don't reorganize, rename, or reformat code that isn't part of the task.
+- Don't delete or rewrite files outside the task. If you created something unrequested, remove it
+  and say so.
+- Don't run broad verification passes (full suite, whole-app boot, multi-page sweeps) unless the
+  task needs them or the user asked. One targeted check is enough.
+- `scope` and `never` come from the user or the contract, never from your judgment of what the code
+  needs.
+- Same error twice means stop and report it, not try a third time with the same information.
+- Offer extra ideas in one line ("I can also…"), never as completed work.
+
+## When extra work seems necessary
+
+Ask first, in one line, with the reason. Wait for the answer, then do only what was approved.
+
+## ❌ / ✅
+
+❌ Asked for a rule → wrote the rule, then built a screenshot harness, temp files, cleanup commands.
+✅ Asked for a rule → wrote the rule, named one optional improvement, stopped.
+
+❌ Asked to fix a label → fixed the label, reformatted the file, added tests, restarted the server.
+✅ Asked to fix a label → fixed the label, showed the diff.
+
+## Report
+
+End with: what was asked, what changed (files only), and what you deliberately did not do.
