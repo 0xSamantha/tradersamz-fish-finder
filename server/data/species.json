@@ -1,0 +1,248 @@
+{
+  "generatedAt": "2026-11-27",
+  "disclaimer": "General Southern California warm-water and stocked-trout reference, not lake-specific survey data. Temperature ranges are the widely published activity windows; treat them as starting points, not limits.",
+  "species": [
+    {
+      "id": "largemouth-bass",
+      "name": "Largemouth Bass",
+      "aliases": ["bass", "LMB", "Florida bass", "black bass"],
+      "optimalWaterF": [65, 78],
+      "activeWaterF": [50, 85],
+      "spawnWaterF": [60, 70],
+      "spawnMonths": [2, 3, 4, 5],
+      "depthPreferenceFt": [2, 25],
+      "depthBands": [
+        { "band": "0-8 ft", "use": "Spawn flats, tules, rock and shade lines; best at first light and again at dusk." },
+        { "band": "8-20 ft", "use": "Points, outside weed edges and bait schools - the summer main pattern." },
+        { "band": "20 ft+", "use": "Summer and winter fish on drop-offs, dam faces and deep brush; finesse presentations." }
+      ],
+      "baits": [
+        { "name": "Texas-rigged plastic worm / creature", "when": "Year-round, best 60-75 F" },
+        { "name": "Jig and trailer", "when": "Cold water and deep structure" },
+        { "name": "Walking topwater / popper", "when": "Dawn and dusk, 65 F+" },
+        { "name": "Squarebill or lipless crankbait", "when": "Prespawn and wind-blown banks" },
+        { "name": "Drop shot", "when": "Post-front and summer suspended fish" },
+        { "name": "Swimbait", "when": "Big-fish lakes, low light, post-stocking trout" }
+      ],
+      "notes": [
+        "Water temperature drives everything: the prespawn move starts when the shallows hold the low 60s.",
+        "San Diego lakes have produced multiple bass over 20 lb, so big-bait patterns are worth the time.",
+        "Full and new moon nights pull fish shallower after dark on clear lakes."
+      ]
+    },
+    {
+      "id": "smallmouth-bass",
+      "name": "Smallmouth Bass",
+      "aliases": ["smallie", "brown bass"],
+      "optimalWaterF": [60, 72],
+      "activeWaterF": [45, 80],
+      "spawnWaterF": [55, 65],
+      "spawnMonths": [4, 5, 6],
+      "depthPreferenceFt": [5, 30],
+      "depthBands": [
+        { "band": "0-10 ft", "use": "Rocky banks and gravel flats during the spawn." },
+        { "band": "10-25 ft", "use": "Rockpiles, ledges and main-lake points." },
+        { "band": "25 ft+", "use": "Summer refuge in the coolest water the lake offers." }
+      ],
+      "baits": [
+        { "name": "Tube jig", "when": "The classic smallmouth bait; spawn through summer" },
+        { "name": "Ned rig / small finesse worm", "when": "Cold or pressured water" },
+        { "name": "Small crankbait", "when": "Rock transitions and wind" }
+      ],
+      "notes": [
+        "Only Cuyamaca holds a real smallmouth population among these seven lakes.",
+        "They group tighter than largemouth - find one and slow down."
+      ]
+    },
+    {
+      "id": "rainbow-trout",
+      "name": "Rainbow Trout",
+      "aliases": ["trout", "bows", "rainbows"],
+      "optimalWaterF": [48, 62],
+      "activeWaterF": [38, 68],
+      "spawnWaterF": [42, 52],
+      "spawnMonths": [12, 1, 2, 3],
+      "depthPreferenceFt": [3, 40],
+      "depthBands": [
+        { "band": "0-10 ft", "use": "Right after a plant, fish the release point and the first shelf." },
+        { "band": "10-25 ft", "use": "Two to five days after a plant they slide out and suspend." },
+        { "band": "25 ft+", "use": "Late season and warm months - find the thermocline." }
+      ],
+      "baits": [
+        { "name": "PowerBait / dough bait", "when": "Day one and two after a plant" },
+        { "name": "Mini jig or trout worm under a float", "when": "Any time, best at first light" },
+        { "name": "Small spoon or inline spinner", "when": "Active fish, cold water" },
+        { "name": "Nightcrawler", "when": "Universal backup" }
+      ],
+      "notes": [
+        "Trout are stocked, so the calendar matters more than the solunar table - fish plant day and the two days after.",
+        "Cuyamaca is the county's only year-round trout fishery; Jennings, Dixon, Wohlford and Santee stock November through spring.",
+        "Warm surface water pushes trout deep or into spring holes; look for the coldest, most oxygenated water."
+      ]
+    },
+    {
+      "id": "channel-catfish",
+      "name": "Channel Catfish",
+      "aliases": ["catfish", "channels", "whiskers"],
+      "optimalWaterF": [70, 82],
+      "activeWaterF": [50, 88],
+      "spawnWaterF": [75, 82],
+      "spawnMonths": [5, 6, 7],
+      "depthPreferenceFt": [2, 30],
+      "depthBands": [
+        { "band": "0-8 ft", "use": "Night feeding on flats, inlets and wind-blown mudlines." },
+        { "band": "8-20 ft", "use": "Daytime cover - brush, rock and channel edges." },
+        { "band": "20 ft+", "use": "Summer daytime and winter holding water." }
+      ],
+      "baits": [
+        { "name": "Cut bait / mackerel", "when": "All season, best at night" },
+        { "name": "Chicken liver", "when": "Classic stocking-season bait" },
+        { "name": "Nightcrawler on the bottom", "when": "Cool water" },
+        { "name": "Dip bait / stink bait", "when": "Slow summer nights" }
+      ],
+      "notes": [
+        "Stocked heavily at Jennings and Santee; the week after a plant is the best catfish window.",
+        "Night fishing is limited: Jennings Fridays and Saturdays in season, Santee camper nights."
+      ]
+    },
+    {
+      "id": "blue-catfish",
+      "name": "Blue Catfish",
+      "aliases": ["blue cat", "blues"],
+      "optimalWaterF": [60, 80],
+      "activeWaterF": [45, 88],
+      "spawnWaterF": [75, 82],
+      "spawnMonths": [5, 6, 7],
+      "depthPreferenceFt": [8, 45],
+      "depthBands": [
+        { "band": "0-10 ft", "use": "Night and low-light feeding on bait schools." },
+        { "band": "10-30 ft", "use": "Main-lake channels and humps." },
+        { "band": "30 ft+", "use": "Big-fish holding water in summer and winter." }
+      ],
+      "baits": [
+        { "name": "Fresh cut bait (carp, mackerel)", "when": "Best all-around" },
+        { "name": "Live bluegill", "when": "Where legal - check lake rules" },
+        { "name": "Large chunk bait on a circle hook", "when": "Trophy hunting at night" }
+      ],
+      "notes": [
+        "Jennings holds the county's headline blue cat: 84.4 lb in January 2020.",
+        "Winter is trophy time - big blues feed in cold water more than channels do."
+      ]
+    },
+    {
+      "id": "black-crappie",
+      "name": "Black Crappie",
+      "aliases": ["crappie", "paper mouth", "slab"],
+      "optimalWaterF": [60, 72],
+      "activeWaterF": [50, 80],
+      "spawnWaterF": [60, 68],
+      "spawnMonths": [3, 4, 5],
+      "depthPreferenceFt": [3, 25],
+      "depthBands": [
+        { "band": "0-8 ft", "use": "Brush and tules during the spring spawn." },
+        { "band": "8-20 ft", "use": "Suspended over brushpiles and channel drops." },
+        { "band": "20 ft+", "use": "Summer and winter schools over deep cover." }
+      ],
+      "baits": [
+        { "name": "Small jig under a float", "when": "Spawn and fall" },
+        { "name": "Live minnow", "when": "Where bait is allowed" },
+        { "name": "Crappie tube / curly-tail", "when": "All season" }
+      ],
+      "notes": [
+        "Find the brush and you find the school - crappie stack tight.",
+        "The spawn is short; the last-quarter moon in March and April often lines up with the shallow push."
+      ]
+    },
+    {
+      "id": "bluegill",
+      "name": "Bluegill",
+      "aliases": ["sunfish", "bream", "gill"],
+      "optimalWaterF": [65, 80],
+      "activeWaterF": [55, 85],
+      "spawnWaterF": [67, 75],
+      "spawnMonths": [4, 5, 6, 7],
+      "depthPreferenceFt": [1, 15],
+      "depthBands": [
+        { "band": "0-5 ft", "use": "Spawn beds in sand and gravel, visible as light circles." },
+        { "band": "5-15 ft", "use": "Docks, tules and shade during the day." }
+      ],
+      "baits": [
+        { "name": "Waxworm or mealworm under a bobber", "when": "All season" },
+        { "name": "Small popper / sponge spider", "when": "Spring and summer, dawn and dusk" },
+        { "name": "Tiny jig", "when": "Beds and dock shade" }
+      ],
+      "notes": [
+        "The reliable confidence fish - good for kids and for testing a new lake.",
+        "Beds are easiest to find on the full and new moon of the spawn months."
+      ]
+    },
+    {
+      "id": "common-carp",
+      "name": "Common Carp",
+      "aliases": ["carp", "mirror carp"],
+      "optimalWaterF": [65, 85],
+      "activeWaterF": [50, 90],
+      "spawnWaterF": [65, 75],
+      "spawnMonths": [4, 5, 6],
+      "depthPreferenceFt": [1, 15],
+      "depthBands": [
+        { "band": "0-5 ft", "use": "Mudding flats in warm shallows; look for tailing fish and mud clouds." },
+        { "band": "5-15 ft", "use": "Cruising edges and inlet flows." }
+      ],
+      "baits": [
+        { "name": "Sweet corn on a hair rig", "when": "All season" },
+        { "name": "Bread / dough ball", "when": "Warm water" },
+        { "name": "Boilies", "when": "Big-fish targeting" }
+      ],
+      "notes": [
+        "Murray is the local carp destination; they fight harder than their weight suggests.",
+        "Carp are not a stocked species - release them."
+      ]
+    },
+    {
+      "id": "redear-sunfish",
+      "name": "Redear Sunfish",
+      "aliases": ["redear", "shellcracker", "chinquapin"],
+      "optimalWaterF": [65, 80],
+      "activeWaterF": [55, 85],
+      "spawnWaterF": [68, 76],
+      "spawnMonths": [4, 5, 6],
+      "depthPreferenceFt": [2, 20],
+      "depthBands": [
+        { "band": "0-6 ft", "use": "Colony beds in sand and gravel, often deeper than bluegill beds." },
+        { "band": "6-20 ft", "use": "Shell beds, brush and rock where snails live." }
+      ],
+      "baits": [
+        { "name": "Nightcrawler or red worm on the bottom", "when": "All season" },
+        { "name": "Small jig tipped with worm", "when": "Beds and brush" },
+        { "name": "Crayfish tail", "when": "Big shellcrackers" }
+      ],
+      "notes": [
+        "Nicknamed shellcracker for eating snails - fish the shell beds, not the shade.",
+        "Larger average size than bluegill; Jennings plants and holds a good population."
+      ]
+    },
+    {
+      "id": "sturgeon",
+      "name": "Sturgeon",
+      "aliases": ["white sturgeon", "dinosaur fish"],
+      "optimalWaterF": [55, 70],
+      "activeWaterF": [45, 75],
+      "spawnWaterF": [],
+      "spawnMonths": [],
+      "depthPreferenceFt": [10, 40],
+      "depthBands": [
+        { "band": "10-25 ft", "use": "Deep channel edges and the old creek bed." },
+        { "band": "25 ft+", "use": "The deepest holes; fish heavy bait on the bottom." }
+      ],
+      "baits": [
+        { "name": "Cut bait or shrimp on the bottom", "when": "Any legal season" },
+        { "name": "Heavy sliding sinker rig", "when": "Deep holes" }
+      ],
+      "notes": [
+        "A novelty population at Cuyamaca from historic plants - do not target them as a food fish.",
+        "Check current California regulations before fishing for sturgeon; they are tightly managed."
+      ]
+    }
+  ]
+}

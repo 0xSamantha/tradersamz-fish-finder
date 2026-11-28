@@ -1,0 +1,97 @@
+{
+  "generatedAt": "2026-11-27",
+  "notes": [
+    "Only weights published by an agency, a newspaper or Wikipedia are listed. No estimated weights and no unattributed fish.",
+    "datePrecision tells you how much the date can be trusted: day, year, or unknown.",
+    "recordEligible is false when the source says the fish was foul-hooked or otherwise not entered for a record."
+  ],
+  "catches": [
+    {
+      "id": "dixon-dottie-2001",
+      "lakeId": "dixon",
+      "speciesId": "largemouth-bass",
+      "species": "Largemouth Bass",
+      "weightLb": 20.75,
+      "weightDisplay": "20 lb 12 oz",
+      "date": "2001-01-01",
+      "datePrecision": "year",
+      "angler": null,
+      "nickname": "Dottie",
+      "recordEligible": true,
+      "note": "First recorded capture of the bass later nicknamed Dottie. Angler not named in the source.",
+      "source": { "label": "Wikipedia - Dixon Reservoir", "url": "https://en.wikipedia.org/wiki/Dixon_Reservoir" }
+    },
+    {
+      "id": "dixon-dottie-2003",
+      "lakeId": "dixon",
+      "speciesId": "largemouth-bass",
+      "species": "Largemouth Bass",
+      "weightLb": 21.6875,
+      "weightDisplay": "21 lb 11 oz",
+      "date": "2003-01-01",
+      "datePrecision": "year",
+      "angler": null,
+      "nickname": "Dottie",
+      "recordEligible": true,
+      "note": "Second capture of Dottie, two pounds heavier.",
+      "source": { "label": "Wikipedia - Dixon Reservoir", "url": "https://en.wikipedia.org/wiki/Dixon_Reservoir" }
+    },
+    {
+      "id": "dixon-dottie-2006",
+      "lakeId": "dixon",
+      "speciesId": "largemouth-bass",
+      "species": "Largemouth Bass",
+      "weightLb": 25,
+      "weightDisplay": "25 lb 0 oz",
+      "date": "2006-01-01",
+      "datePrecision": "year",
+      "angler": null,
+      "nickname": "Dottie",
+      "recordEligible": false,
+      "note": "Third capture. Foul-hooked, so it was not entered for any world, state or lake record.",
+      "source": { "label": "Wikipedia - Dixon Reservoir", "url": "https://en.wikipedia.org/wiki/Dixon_Reservoir" }
+    },
+    {
+      "id": "dixon-lake-record-bass",
+      "lakeId": "dixon",
+      "speciesId": "largemouth-bass",
+      "species": "Largemouth Bass",
+      "weightLb": 22.3125,
+      "weightDisplay": "22 lb 5 oz",
+      "date": null,
+      "datePrecision": "unknown",
+      "angler": null,
+      "recordEligible": true,
+      "note": "Current Dixon Lake largemouth record. The source does not give a date.",
+      "source": { "label": "Wikipedia - Dixon Reservoir", "url": "https://en.wikipedia.org/wiki/Dixon_Reservoir" }
+    },
+    {
+      "id": "jennings-blue-cat-2014",
+      "lakeId": "jennings",
+      "speciesId": "blue-catfish",
+      "species": "Blue Catfish",
+      "weightLb": 71.3,
+      "weightDisplay": "71.3 lb",
+      "date": "2014-06-01",
+      "datePrecision": "day",
+      "angler": "Bob Bowden",
+      "recordEligible": true,
+      "note": "Lake record until 2020.",
+      "source": { "label": "Lake Jennings - Fishing", "url": "https://www.lakejennings.org/fishing/" }
+    },
+    {
+      "id": "jennings-blue-cat-2020",
+      "lakeId": "jennings",
+      "speciesId": "blue-catfish",
+      "species": "Blue Catfish",
+      "weightLb": 84.4,
+      "weightDisplay": "84.4 lb",
+      "date": "2020-01-18",
+      "datePrecision": "day",
+      "angler": "Chris Sprecco",
+      "recordEligible": true,
+      "note": "Current Lake Jennings record blue catfish, caught in January - winter is when the biggest blues show.",
+      "source": { "label": "Lake Jennings - Fishing", "url": "https://www.lakejennings.org/fishing/" }
+    }
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "generatedAt": "2026-11-27",
+  "notes": [
+    "Publishable stocking dates only. Santee Lakes posts a lake-by-lake calendar a season ahead; the dates below are that calendar.",
+    "All Santee Lakes plants are 1,000 lb unless the pounds field says otherwise. Stocked lakes are closed on plant day."
+  ],
+  "events": [
+    { "date": "2026-11-06", "lakeId": "santee", "speciesId": "rainbow-trout", "species": "Rainbow Trout", "pounds": 3500, "lakes": [2, 3, 4, 6, 7, 0], "note": "Trout season opener; lake 0 is the Kids Pond." },
+    { "date": "2026-11-20", "lakeId": "santee", "speciesId": "rainbow-trout", "species": "Rainbow Trout", "pounds": 1000, "lakes": [2, 6], "note": null },
+    { "date": "2026-12-04", "lakeId": "santee", "speciesId": "rainbow-trout", "species": "Rainbow Trout", "pounds": 1000, "lakes": [3, 7, 0], "note": null },
+    { "date": "2026-12-18", "lakeId": "santee", "speciesId": "rainbow-trout", "species": "Rainbow Trout", "pounds": 1000, "lakes": [4, 6], "note": null },
+    { "date": "2026-12-30", "lakeId": "santee", "speciesId": "rainbow-trout", "species": "Rainbow Trout", "pounds": 1000, "lakes": [2, 7, 0], "note": null },
+    { "date": "2027-01-08", "lakeId": "santee", "speciesId": "rainbow-trout", "species": "Rainbow Trout", "pounds": 2500, "lakes": [2, 3, 4, 5, 7], "note": "Inaugural Trout Winter Classic." },
+    { "date": "2027-01-15", "lakeId": "santee", "speciesId": "rainbow-trout", "species": "Rainbow Trout", "pounds": 1000, "lakes": [4, 6, 0], "note": null },
+    { "date": "2027-01-29", "lakeId": "santee", "speciesId": "rainbow-trout", "species": "Rainbow Trout", "pounds": 1000, "lakes": [2, 7], "note": null },
+    { "date": "2027-02-12", "lakeId": "santee", "speciesId": "rainbow-trout", "species": "Rainbow Trout", "pounds": 1000, "lakes": [3, 6, 0], "note": null },
+    { "date": "2027-02-26", "lakeId": "santee", "speciesId": "rainbow-trout", "species": "Rainbow Trout", "pounds": 1000, "lakes": [4, 7], "note": null },
+    { "date": "2027-03-12", "lakeId": "santee", "speciesId": "rainbow-trout", "species": "Rainbow Trout", "pounds": 1000, "lakes": [2, 3], "note": null },
+    { "date": "2026-04-10", "lakeId": "santee", "speciesId": "channel-catfish", "species": "Channel Catfish", "pounds": 2500, "lakes": [2, 3, 4, 6, 7], "note": "Catfish season opener." },
+    { "date": "2026-04-24", "lakeId": "santee", "speciesId": "channel-catfish", "species": "Channel Catfish", "pounds": 1000, "lakes": [4, 6], "note": "Lions Club Derby weekend." },
+    { "date": "2026-05-08", "lakeId": "santee", "speciesId": "channel-catfish", "species": "Channel Catfish", "pounds": 1000, "lakes": [3, 7], "note": null },
+    { "date": "2026-05-22", "lakeId": "santee", "speciesId": "channel-catfish", "species": "Channel Catfish", "pounds": 1000, "lakes": [2, 6], "note": null },
+    { "date": "2026-06-05", "lakeId": "santee", "speciesId": "channel-catfish", "species": "Channel Catfish", "pounds": 1000, "lakes": [3, 4], "note": null },
+    { "date": "2026-06-19", "lakeId": "santee", "speciesId": "channel-catfish", "species": "Channel Catfish", "pounds": 1000, "lakes": [4, 7], "note": null },
+    { "date": "2026-07-03", "lakeId": "santee", "speciesId": "channel-catfish", "species": "Channel Catfish", "pounds": 2000, "lakes": [2, 3, 6, 7], "note": "Holiday weekend double plant." },
+    { "date": "2026-07-17", "lakeId": "santee", "speciesId": "channel-catfish", "species": "Channel Catfish", "pounds": 1000, "lakes": [3, 7], "note": null },
+    { "date": "2026-07-31", "lakeId": "santee", "speciesId": "channel-catfish", "species": "Channel Catfish", "pounds": 1000, "lakes": [2, 6], "note": null },
+    { "date": "2026-08-14", "lakeId": "santee", "speciesId": "channel-catfish", "species": "Channel Catfish", "pounds": 1000, "lakes": [3, 4], "note": null },
+    { "date": "2026-08-28", "lakeId": "santee", "speciesId": "channel-catfish", "species": "Channel Catfish", "pounds": 1000, "lakes": [2, 7], "note": null },
+    { "date": "2026-09-11", "lakeId": "santee", "speciesId": "channel-catfish", "species": "Channel Catfish", "pounds": 2000, "lakes": [4, 6, 7], "note": "Camper night fishing weekend." },
+    { "date": "2026-09-25", "lakeId": "santee", "speciesId": "channel-catfish", "species": "Channel Catfish", "pounds": 2000, "lakes": [2, 6, 7], "note": "Camper night fishing weekend." },
+    { "date": "2026-10-09", "lakeId": "santee", "speciesId": "channel-catfish", "species": "Channel Catfish", "pounds": 1000, "lakes": [3, 4], "note": "Season closer." }
+  ]
+}

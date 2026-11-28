@@ -1,0 +1,26 @@
+{
+  "name": "tradersamz-fish-finder",
+  "version": "1.0.0",
+  "private": true,
+  "description": "San Diego lake fishing dashboard — lake profiles, depth data, moon/solunar bite forecasting, and catch reports",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node server/index.js",
+    "dev": "node --watch server/index.js",
+    "test": "node --test",
+    "solunar": "node scripts/solunar.js",
+    "research": "node scripts/research.js"
+  },
+  "keywords": [
+    "fishing",
+    "san-diego",
+    "solunar",
+    "moon-phase",
+    "bass",
+    "trout"
+  ],
+  "license": "MIT"
+}

@@ -1,0 +1,8 @@
+node_modules/
+.DS_Store
+*.log
+.env
+
+# Scratch output from the CLIs
+/tmp/
+server/data/*.tmp

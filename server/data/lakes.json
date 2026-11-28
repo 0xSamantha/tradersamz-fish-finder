@@ -1,0 +1,451 @@
+{
+  "generatedAt": "2026-11-27",
+  "notes": [
+    "Surface acres, depths and capacity are quoted from the operating agency or Wikipedia when the agency does not publish them; each lake lists its sources.",
+    "elevationFtApprox is sampled from the USGS 3D Elevation Program (EPQS) at the lake center and is accurate to roughly +/-30 ft. It is only used where the agency does not publish an elevation.",
+    "null means the operating agency does not publish that figure. Nothing here is estimated to fill a gap."
+  ],
+  "lakes": [
+    {
+      "id": "murray",
+      "name": "Lake Murray",
+      "shortName": "Murray",
+      "city": "La Mesa / San Diego",
+      "agency": "City of San Diego Public Utilities",
+      "website": "https://www.sandiego.gov/reservoirs-lakes/murray-reservoir",
+      "maps": [],
+      "coordinates": { "lat": 32.7861, "lng": -117.0442 },
+      "stats": {
+        "surfaceAcres": 171.1,
+        "maxDepthFt": 95,
+        "shorelineMiles": 3.2,
+        "capacityAcreFeet": 4684.2,
+        "elevationFt": null,
+        "elevationFtApprox": 531,
+        "yearBuilt": 1918
+      },
+      "species": ["Largemouth Bass", "Sunfish", "Catfish", "Crappie", "Trout", "Carp"],
+      "stocking": [
+        {
+          "species": "Largemouth Bass, Bluegill, Channel Catfish, Black Crappie, Trout",
+          "season": "CDFW plantings, schedule varies",
+          "poundsPerYear": null,
+          "note": "CDFW stocks Florida-strain largemouth bass, bluegill, channel catfish, black crappie and trout."
+        }
+      ],
+      "access": {
+        "hours": "Open daily sunrise to sunset. Closed the second Tuesday of each month. Open Memorial Day, Independence Day and Labor Day; closed Thanksgiving, Christmas and New Year's Day.",
+        "fees": [
+          "Adults 16-64: $10",
+          "Seniors 65+: $7",
+          "Youth 8-15: $5",
+          "7 and under: free",
+          "Private boat: $10; kayak or canoe: $7"
+        ],
+        "license": "California fishing license required for 16+, plus the City lake permit. Cash or check only.",
+        "boats": "Private boats, canoes, kayaks and float tubes allowed. No stand-up paddleboards.",
+        "rules": [
+          "No swimming or wading",
+          "Dogs must be leashed",
+          "No glass containers, no alcohol",
+          "No camping and no ground fires"
+        ]
+      },
+      "notable": [
+        "Shore fishing, private boats, kayaks and float tubes are allowed seven days a week.",
+        "Catch-and-release fishing and kayaking are the traditional uses of this Mission Trails park lake.",
+        "Water level swings with treatment-plant operations; the boat ramp is unusable below about 86 ft of storage."
+      ],
+      "depthCharacter": "Wide open basin: 4,684 acre-feet spread over 171 surface acres is roughly 27 ft of average depth, so most of the lake is water a normal cast reaches and the 45-95 ft zone is a small share of the bottom.",
+      "sources": [
+        { "label": "City of San Diego - Murray Reservoir", "url": "https://www.sandiego.gov/reservoirs-lakes/murray-reservoir" },
+        { "label": "Wikipedia - Lake Murray (California)", "url": "https://en.wikipedia.org/wiki/Lake_Murray_(California)" },
+        { "label": "Mission Trails Regional Park - Lake Murray", "url": "https://mtrp.org/lake-murray/" }
+      ]
+    },
+    {
+      "id": "jennings",
+      "name": "Lake Jennings",
+      "shortName": "Jennings",
+      "city": "Lakeside",
+      "agency": "Helix Water District",
+      "website": "https://www.lakejennings.org/fishing/",
+      "maps": [
+        { "label": "Official lake map", "url": "https://www.lakejennings.org/visit/lake-map/" }
+      ],
+      "coordinates": { "lat": 32.8578, "lng": -116.8878 },
+      "stats": {
+        "surfaceAcres": 85,
+        "maxDepthFt": null,
+        "shorelineMiles": null,
+        "capacityAcreFeet": null,
+        "elevationFt": 700,
+        "elevationFtApprox": 687,
+        "yearBuilt": 1962
+      },
+      "species": ["Rainbow Trout", "Channel Catfish", "Blue Catfish", "Largemouth Bass", "Redear Sunfish", "Bluegill"],
+      "stocking": [
+        {
+          "species": "Rainbow Trout",
+          "season": "November through early April",
+          "poundsPerYear": 19000,
+          "note": "Rainbow trout from Wright's Rainbows (Thatcher, Idaho); opens with 2,500 lb then weekly/bi-weekly plants past 19,000 lb."
+        },
+        {
+          "species": "Channel Catfish",
+          "season": "Memorial Day through late October",
+          "poundsPerYear": 8500,
+          "note": "Large initial plant plus about 1,000 lb every few weeks; night fishing until midnight Fridays and Saturdays."
+        }
+      ],
+      "access": {
+        "hours": "Bait shop, fishing and boating: Friday, Saturday and Sunday 6 a.m. to 5 p.m. (entrance gate closes 4 p.m.). Shore fishing from the campground 8 a.m. to 5 p.m. daily.",
+        "fees": [],
+        "license": "California fishing license required; the lake does not sell licenses.",
+        "boats": "Boats fish during the Friday-Sunday program. Campers fish the shoreline.",
+        "rules": [
+          "Night fishing until midnight on Fridays and Saturdays during catfish season",
+          "Check the fish consumption advisory before keeping fish"
+        ]
+      },
+      "notable": [
+        "Each year the lake plants over 27,500 lb of fish: at least 19,000 lb of trout plus 8,500 lb of channel catfish.",
+        "Lake record blue catfish: 84.4 lb by Chris Sprecco on January 18, 2020, breaking Bob Bowden's 71.3 lb fish from June 1, 2014.",
+        "Reservoir behind Chet Harritt Dam, named for water attorney William H. Jennings in 1964."
+      ],
+      "depthCharacter": "85 surface acres behind Chet Harritt Dam with no published depth, so the lake map is the structure reference and the dam face is the one deep feature everybody fishes.",
+      "fishingDays": ["Fri", "Sat", "Sun"],
+      "sources": [
+        { "label": "Lake Jennings - Fishing", "url": "https://www.lakejennings.org/fishing/" },
+        { "label": "Wikipedia - Lake Jennings", "url": "https://en.wikipedia.org/wiki/Lake_Jennings" }
+      ]
+    },
+    {
+      "id": "cuyamaca",
+      "name": "Lake Cuyamaca",
+      "shortName": "Cuyamaca",
+      "city": "Julian",
+      "agency": "Lake Cuyamaca Recreation and Park District / Helix Water District",
+      "website": "https://lakecuyamaca.org/fishing/",
+      "maps": [
+        { "label": "Official lake map", "url": "https://lakecuyamaca.org/lake-map/" }
+      ],
+      "coordinates": { "lat": 32.9864, "lng": -116.5806 },
+      "stats": {
+        "surfaceAcres": 110,
+        "maxDepthFt": null,
+        "shorelineMiles": null,
+        "capacityAcreFeet": null,
+        "elevationFt": 4613,
+        "elevationFtApprox": 4623,
+        "yearBuilt": 1888
+      },
+      "species": ["Rainbow Trout", "Florida Bass", "Smallmouth Bass", "Channel Catfish", "Crappie", "Bluegill", "Sturgeon"],
+      "stocking": [
+        {
+          "species": "Rainbow Trout",
+          "season": "Year-round",
+          "poundsPerYear": 38000,
+          "note": "Over 38,000 lb of trout planted annually, and the only San Diego County lake able to stock trout all year."
+        }
+      ],
+      "access": {
+        "hours": "Fishing allowed from one hour before sunrise to one hour after sunset. Night fishing is not allowed.",
+        "fees": [],
+        "license": "Lake Cuyamaca fishing permit plus a California state fishing license required.",
+        "boats": "Rental boats, private boats and float tubes are allowed; some boats are prohibited (see lake rules).",
+        "rules": [
+          "No night fishing",
+          "Catch limits differ from the state general regulations - check the lake's fees and catch limits page"
+        ]
+      },
+      "notable": [
+        "At 4,613 ft it is the county's cold-water fishery and its only year-round trout lake.",
+        "The dam, completed in 1888, is the second-oldest California dam still in use.",
+        "Also holds Florida-strain and smallmouth bass, channel catfish, crappie, bluegill and sturgeon."
+      ],
+      "depthCharacter": "110 acres at 4,613 ft with no published depth: expect a mountain reservoir where the cold water, not the contour lines, is the main variable - the lake map is the only structure reference.",
+      "sources": [
+        { "label": "Lake Cuyamaca - Fishing", "url": "https://lakecuyamaca.org/fishing/" },
+        { "label": "Wikipedia - Lake Cuyamaca", "url": "https://en.wikipedia.org/wiki/Lake_Cuyamaca" }
+      ]
+    },
+    {
+      "id": "dixon",
+      "name": "Dixon Lake",
+      "shortName": "Dixon",
+      "city": "Escondido",
+      "agency": "City of Escondido",
+      "website": "https://www.escondido.gov/479/Lake-Wohlford",
+      "maps": [
+        { "label": "Escondido lake fishing map (PDF)", "url": "https://www.escondido.gov/597/Fishing-Information" }
+      ],
+      "coordinates": { "lat": 33.1608, "lng": -117.0458 },
+      "stats": {
+        "surfaceAcres": 69,
+        "maxDepthFt": null,
+        "shorelineMiles": null,
+        "capacityAcreFeet": null,
+        "elevationFt": 1070,
+        "elevationFtApprox": 1041,
+        "yearBuilt": 1971
+      },
+      "species": ["Largemouth Bass"],
+      "speciesNote": "City fish reports also track channel catfish, crappie and bluegill; only largemouth bass are confirmed on the reservoir's own reference page.",
+      "stocking": [],
+      "access": {
+        "hours": "Check the City of Escondido lake page for current hours; night fishing runs seasonally in summer.",
+        "fees": [
+          "Adults 16+: $10",
+          "Seniors 60+: $7",
+          "Youth 8-15: $7",
+          "Under 8: free with a paying adult"
+        ],
+        "license": "No California license required: the lake operates under a CDFW aquaculture permit. A City lake permit is still required.",
+        "boats": "Rental rowboats, motorboats and bass boats only. Private watercraft of any kind is prohibited.",
+        "rules": [
+          "44 campsites on the park side",
+          "Shoreline fishing from marked spots"
+        ]
+      },
+      "notable": [
+        "Produced a run of giant largemouth, including the fish nicknamed Dottie: 20 lb 12 oz in 2001, 21 lb 11 oz in 2003 and 25 lb in 2006 (foul-hooked, so not a record).",
+        "Current lake record largemouth bass: 22 lb 5 oz.",
+        "Small, steep-sided reservoir - the water warms fast; summer surface temps near 76 F."
+      ],
+      "depthCharacter": "69 acres, steep-sided and small enough to warm fast, so shallow water is a spring pattern and summer means fishing the deeper half - no published depth, so the bands below are a template.",
+      "sources": [
+        { "label": "Wikipedia - Dixon Reservoir", "url": "https://en.wikipedia.org/wiki/Dixon_Reservoir" },
+        { "label": "City of Escondido - Fishing Information", "url": "https://www.escondido.gov/597/Fishing-Information" }
+      ]
+    },
+    {
+      "id": "wohlford",
+      "name": "Lake Wohlford",
+      "shortName": "Wohlford",
+      "city": "Escondido / Valley Center",
+      "agency": "City of Escondido",
+      "website": "https://www.escondido.gov/479/Lake-Wohlford",
+      "maps": [
+        { "label": "City fishing map (PDF link on page)", "url": "https://www.escondido.gov/479/Lake-Wohlford" }
+      ],
+      "coordinates": { "lat": 33.1714, "lng": -116.9947 },
+      "stats": {
+        "surfaceAcres": null,
+        "maxDepthFt": null,
+        "shorelineMiles": null,
+        "capacityAcreFeet": null,
+        "elevationFt": null,
+        "elevationFtApprox": 1472,
+        "yearBuilt": null
+      },
+      "species": [],
+      "speciesUnverified": ["Largemouth Bass", "Channel Catfish", "Crappie", "Bluegill", "Rainbow Trout"],
+      "speciesNote": "The City publishes a separate Wohlford fish report but no species list; the unverified list is what anglers report. Surface acreage is not published either.",
+      "stocking": [],
+      "access": {
+        "hours": "Open seven days a week from mid-December through Labor Day weekend; Saturdays and Sundays only from Labor Day to mid-December. Fishing 6 a.m. to dusk.",
+        "fees": [
+          "Adults 16+: $10",
+          "Seniors 60+: $7",
+          "Youth 8-15: $7",
+          "Under 8: free with a paying adult"
+        ],
+        "license": "California fishing license required for 16+ (Wohlford only, not Dixon), plus the City lake permit.",
+        "boats": "Rental rowboats, motorboats and bass boats only. Temporary ban on private boats, canoes, kayaks, float tubes, trolling motors, fish finders and anchors to keep out quagga mussels.",
+        "rules": [
+          "No private watercraft or water-contact equipment",
+          "Maximum four adults per rental boat, two per bass boat",
+          "Life preserver required for every passenger"
+        ]
+      },
+      "notable": [
+        "The quagga-mussel ban makes this a rental-only lake, which keeps pressure off the tules and points.",
+        "Winter trout plants and summer catfish plants follow the same City program as Dixon.",
+        "Weekend-only access from Labor Day to mid-December - check before towing."
+      ],
+      "depthCharacter": "Neither acreage nor depth is published and private boats are banned, so the City fishing map is the only structure reference and the rental fleet is the only way onto the water.",
+      "sources": [
+        { "label": "City of Escondido - Lake Wohlford", "url": "https://www.escondido.gov/479/Lake-Wohlford" },
+        { "label": "City of Escondido - Fishing Information (fees)", "url": "https://www.escondido.gov/597/Fishing-Information" }
+      ]
+    },
+    {
+      "id": "loveland",
+      "name": "Loveland Reservoir",
+      "shortName": "Loveland",
+      "city": "Alpine",
+      "agency": "Sweetwater Authority",
+      "website": "https://www.sweetwater.org/256/Loveland-Reservoir",
+      "maps": [],
+      "coordinates": { "lat": 32.7817, "lng": -116.7942 },
+      "stats": {
+        "surfaceAcres": 454,
+        "maxDepthFt": null,
+        "shorelineMiles": null,
+        "capacityAcreFeet": 25387,
+        "elevationFt": null,
+        "elevationFtApprox": 1309,
+        "yearBuilt": 1945
+      },
+      "species": [],
+      "speciesUnverified": ["Largemouth Bass", "Channel Catfish", "Crappie", "Bluegill"],
+      "speciesNote": "Sweetwater Authority does not publish a species list for Loveland; the unverified list is angler-reported.",
+      "stocking": [],
+      "access": {
+        "hours": "Recreation program open daily: October-February 6 a.m. to 5 p.m.; March-September 6 a.m. to 6 p.m. Closed New Year's Day, Memorial Day, Labor Day, Thanksgiving, the Friday after Thanksgiving, Christmas Eve and Christmas.",
+        "fees": [],
+        "license": "California fishing license required. Follow posted fish limits.",
+        "boats": "No boats, floats or watercraft of any kind - shoreline access only.",
+        "rules": [
+          "No live freshwater bait (no shiners, crawdads) to stop quagga mussels",
+          "No swimming or wading",
+          "No dogs, horses or pets",
+          "No fires or smoking, no glass, no alcohol",
+          "Adult supervision required for children under 16",
+          "Program can close for Red Flag warnings, fire conditions, weather or staffing"
+        ]
+      },
+      "notable": [
+        "Public fishing access exists through a Sweetwater Authority / USDA Forest Service land swap along part of the shoreline.",
+        "Long, narrow storage reservoir - steep banks put deep water within casting range of shore.",
+        "Access is limited to posted areas; the gate is at the 11 mile marker on Japatul Road."
+      ],
+      "depthCharacter": "Long, narrow canyon storage: 25,387 acre-feet over 454 surface acres is about 56 ft of average depth, so the bank falls away fast and deep water sits within a cast of shore.",
+      "sources": [
+        { "label": "Sweetwater Authority - Loveland Reservoir", "url": "https://www.sweetwater.org/256/Loveland-Reservoir" },
+        { "label": "Wikipedia - Loveland Dam", "url": "https://en.wikipedia.org/wiki/Loveland_Dam" }
+      ]
+    },
+    {
+      "id": "santee",
+      "name": "Santee Lakes",
+      "shortName": "Santee",
+      "city": "Santee",
+      "agency": "Padre Dam Municipal Water District",
+      "website": "https://santeelakes.com/fishing-2/",
+      "maps": [
+        { "label": "Day use park map", "url": "https://santeelakes.com/day-use-map/" }
+      ],
+      "coordinates": { "lat": 32.8497, "lng": -117.0053 },
+      "stats": {
+        "surfaceAcres": null,
+        "maxDepthFt": null,
+        "shorelineMiles": null,
+        "capacityAcreFeet": null,
+        "elevationFt": null,
+        "elevationFtApprox": 333,
+        "yearBuilt": null
+      },
+      "species": ["Rainbow Trout", "Channel Catfish", "Largemouth Bass", "Bluegill"],
+      "speciesNote": "Seven recycled-water lakes in a 190-acre park; per-lake acreage and depth are not published.",
+      "stocking": [
+        {
+          "species": "Rainbow Trout",
+          "season": "November through March",
+          "poundsPerYear": null,
+          "note": "Season opens with 3,500 lb across lakes 2, 3, 4, 6, 7 and the Kids Pond, then 1,000 lb plants most weeks."
+        },
+        {
+          "species": "Channel Catfish",
+          "season": "April through October",
+          "poundsPerYear": null,
+          "note": "2,500 lb opening plant, then mostly 1,000-2,000 lb plants; camper night fishing in September and October."
+        }
+      ],
+      "access": {
+        "hours": "Lakes 1-5 are day-use fishing; lakes 6 and 7 are for registered campground guests. Check the park hours page for gate times.",
+        "fees": [
+          "Adult day permit 16+: $11",
+          "Senior 60+: $7",
+          "Junior 15 and under: $7",
+          "Adult night permit (campers only): $6",
+          "Senior/junior night permit (campers only): $3",
+          "Extra pole stamp: $4",
+          "12-month junior bass pass: $80; teen bass pass (16-17): $155"
+        ],
+        "license": "No California license required - a Santee Lakes fishing permit from the General Store, Gatehouse or park app is all you need.",
+        "boats": "Boating is available on the park lakes; stocked lakes close to fishing on stocking days.",
+        "rules": [
+          "Kids Fishing Pond open daily for ages 12 and under with a permit",
+          "Quagga mussel restrictions apply - check the park notice",
+          "Lakes 6 and 7 are campground guests only"
+        ]
+      },
+      "notable": [
+        "Seven recycled-water lakes inside a 190-acre park that sees over 700,000 visitors a year.",
+        "Stocked year-round: trout in winter, catfish in summer, with bass and bluegill holding over.",
+        "Lake-by-lake stocking calendar is published a season ahead - the most predictable bite schedule in the county."
+      ],
+      "depthCharacter": "Seven ponds inside a 190-acre park with no per-lake acreage or depth, so the day-use map is the only structure reference and each lake is shallow enough to fish from the bank.",
+      "sources": [
+        { "label": "Santee Lakes - Fishing", "url": "https://santeelakes.com/fishing-2/" },
+        { "label": "Santee Lakes - Fishing Rates", "url": "https://santeelakes.com/fishing-rates/" },
+        { "label": "Santee Lakes - About Us", "url": "https://santeelakes.com/about-us/" }
+      ]
+    },
+    {
+      "id": "sweetwater",
+      "name": "Sweetwater Reservoir",
+      "shortName": "Sweetwater",
+      "city": "Bonita / Spring Valley",
+      "agency": "Sweetwater Authority",
+      "website": "https://www.sweetwater.org/258/Sweetwater-Reservoir",
+      "maps": [
+        {
+          "label": "Fishing program page (access, limits, brochure)",
+          "url": "https://www.sweetwater.org/258/Sweetwater-Reservoir"
+        }
+      ],
+      "coordinates": { "lat": 32.6969, "lng": -116.9872 },
+      "stats": {
+        "surfaceAcres": 936,
+        "maxDepthFt": 108,
+        "shorelineMiles": null,
+        "capacityAcreFeet": 27689,
+        "elevationFt": null,
+        "elevationFtApprox": 222,
+        "yearBuilt": 1888
+      },
+      "species": ["Largemouth Bass", "Catfish", "Bluegill", "Redear Sunfish", "Crappie"],
+      "speciesNote": "Listed from the Authority's own published bag limits (bass 5 with a 12-inch minimum, catfish 5, bluegill/redear/crappie 25 combined) rather than a narrative species page.",
+      "stocking": [],
+      "fishingDays": ["Fri", "Sat", "Sun", "Mon"],
+      "access": {
+        "hours": "Fishing program runs Friday through Monday only. October-February 7 a.m. to 4 p.m.; March-September 7 a.m. to 5 p.m. The gate is closed Tuesday, Wednesday and Thursday. Holiday closures: New Year's Day, Memorial Day, Labor Day, Thanksgiving, the Friday after Thanksgiving, Christmas Eve and Christmas.",
+        "fees": [
+          "Fees are currently suspended by Board direction until further notice",
+          "Posted rate when charged: Friday and Monday $5 per adult, $2 per child under 16",
+          "$3 per car for non-fishing visitors on Friday and Monday",
+          "Free to fish on Saturday and Sunday",
+          "Cash only at the pay station - no change, no checks"
+        ],
+        "license": "California State Fishing License required. Bag limits are set by the Authority: bass 5 (12-inch minimum), catfish 5, bluegill/redear/crappie 25 combined.",
+        "boats": "Shoreline fishing only along a 2.5-mile stretch on the south shore. The program provides parking, portable restrooms and trash service - no launch, no rentals, no private watercraft.",
+        "rules": [
+          "No live freshwater bait (no shiners, crawdads) to stop quagga mussels",
+          "Adult supervision required for children under 16",
+          "Program can close at any time for Red Flag warnings, fire conditions, weather or staffing",
+          "Access is limited to posted areas only"
+        ]
+      },
+      "depthCharacter": "936 acres of open water holding 27,689 acre-feet behind the 1888 dam - roughly 30 ft of average depth, with the 108 ft channel sitting off the dam rather than along the shoreline.",
+      "notable": [
+        "At 936 acres and 108 ft it is the largest and deepest water in this app, and its 1888 dam is one of the oldest in California.",
+        "The fishing gate only opens Friday through Monday - Tuesday to Thursday there is no access at all, which is unusual for a county lake.",
+        "Fishing is reached from San Miguel Road in Bonita, next to County-run Sweetwater Summit park, not from the Chula Vista side where the Authority's office sits.",
+        "Posted bag limits are lake-specific and generous on panfish: 25 bluegill, redear and crappie combined."
+      ],
+      "sources": [
+        {
+          "label": "Sweetwater Authority - Sweetwater Reservoir fishing program",
+          "url": "https://www.sweetwater.org/258/Sweetwater-Reservoir"
+        },
+        {
+          "label": "Wikipedia - Sweetwater Reservoir",
+          "url": "https://en.wikipedia.org/wiki/Sweetwater_Reservoir"
+        }
+      ]
+    }
+  ]
+}
