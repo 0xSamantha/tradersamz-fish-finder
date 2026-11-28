@@ -284,7 +284,7 @@ export function start({ port = Number(process.env.PORT ?? 3000), host = process.
   server.listen(port, host, () => {
     const addr = server.address();
     const shown = typeof addr === 'object' && addr ? `${addr.address}:${addr.port}` : String(port);
-    console.log(`Tradersamz Fish Finder running at http://${shown}`);
+    console.log(`Trader Samz’ Fish Finder running at http://${shown}`);
     console.log('  API:  /api/lakes  /api/forecast?lake=murray  /api/research?lake=murray&species=largemouth-bass');
   });
   return server;

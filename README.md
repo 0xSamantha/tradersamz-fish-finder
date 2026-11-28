@@ -1,4 +1,4 @@
-# Tradersamz Fish Finder
+# Trader Samz’ Fish Finder
 
 A zero-dependency Node.js dashboard for the eight San Diego County lakes I actually fish —
 **Murray, Jennings, Cuyamaca, Dixon, Wohlford, Loveland, Santee and Sweetwater** — with:

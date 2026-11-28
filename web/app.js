@@ -1,4 +1,4 @@
-// Tradersamz Fish Finder — dashboard logic.
+// Trader Samz’ Fish Finder — dashboard logic.
 // Vanilla JS, no build step. Talks to the JSON API in server/index.js.
 
 const $ = (sel, root = document) => root.querySelector(sel);

@@ -193,7 +193,7 @@ test('the dashboard is served from web/', async () => {
   assert.equal(res.status, 200);
   assert.match(res.headers.get('content-type'), /text\/html/);
   const html = await res.text();
-  assert.match(html, /Tradersamz Fish Finder/);
+  assert.match(html, /Trader Samz’ Fish Finder/);
   assert.match(html, /app\.js/);
 
   const css = await get('/styles.css');
@@ -208,7 +208,7 @@ test('the dashboard is served from web/', async () => {
 test('unknown paths fall back to the single page app', async () => {
   const res = await get('/lake/murray');
   assert.equal(res.status, 200);
-  assert.match(await res.text(), /Tradersamz Fish Finder/);
+  assert.match(await res.text(), /Trader Samz’ Fish Finder/);
 });
 
 test('path traversal is refused', async () => {
