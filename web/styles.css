@@ -184,11 +184,6 @@ button {
   white-space: nowrap;
 }
 
-.pill-quiet {
-  color: #4a3a26;
-  font-family: var(--mono);
-}
-
 /* ------------------------------------------------------------------ layout */
 
 .layout {
@@ -1151,10 +1146,6 @@ button {
   .depth-row,
   .depth-note {
     grid-template-columns: 92px minmax(0, 1fr);
-  }
-
-  .topbar-meta .pill-quiet {
-    display: none;
   }
 }
 
