@@ -59,7 +59,37 @@ const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 const shortDate = (iso) =>
   iso ? new Date(`${iso}T12:00:00`).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : '—';
 
-async function api(path) {
+const todayIso = () => new Date().toLocaleDateString('en-CA', { timeZone: TZ });
+
+// GitHub Pages is static, so /api/* is its 404 page. These are the copies
+// scripts/export-static.js pre-renders into the published bundle.
+function staticApiPaths(path) {
+  const [route, query = ''] = path.split('?');
+  const params = new URLSearchParams(query);
+  const today = todayIso();
+
+  if (route === '/api/lakes') return ['./api/lakes.json'];
+  if (route === '/api/today') return [`./api/today/${today}.json`, './api/today.json'];
+
+  const lakeDetail = route.match(/^\/api\/lakes\/([^/]+)$/);
+  if (lakeDetail) return [`./api/lakes/${lakeDetail[1]}.json`];
+
+  if (route === '/api/forecast') {
+    const lake = params.get('lake');
+    return lake ? [`./api/forecast/${lake}/${today}.json`, `./api/forecast/${lake}.json`] : [];
+  }
+
+  if (route === '/api/research') {
+    const lake = params.get('lake');
+    const month = params.get('month');
+    const species = params.get('species') || 'all';
+    return lake && month ? [`./api/research/${lake}/${month}/${species}.json`] : [];
+  }
+
+  return [];
+}
+
+async function getJson(path) {
   const res = await fetch(path, { headers: { Accept: 'application/json' } });
   let body = null;
   try {
@@ -68,7 +98,23 @@ async function api(path) {
     body = null;
   }
   if (!res.ok) throw new Error(body?.error ?? `Request failed: ${res.status}`);
+  if (body == null) throw new Error(`Expected JSON from ${path}`);
   return body;
+}
+
+async function api(path) {
+  try {
+    return await getJson(path);
+  } catch (err) {
+    for (const candidate of staticApiPaths(path)) {
+      try {
+        return await getJson(candidate);
+      } catch {
+        // Try the next pre-rendered file, then report the API's own error.
+      }
+    }
+    throw err;
+  }
 }
 
 let toastTimer = null;

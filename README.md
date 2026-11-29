@@ -40,6 +40,20 @@ Port 3000 is the default, so on a machine that already has something there you g
 PORT=3001 npm start
 ```
 
+### GitHub Pages
+
+The dashboard is published at <https://0xsamantha.github.io/tradersamz-fish-finder/>.
+Pages is static-only, so `.github/workflows/pages.yml` runs `node scripts/export-static.js`
+on every push and once a day. The script starts the real server on a loopback port,
+crawls the endpoints the UI uses (`/api/lakes`, `/api/today`, `/api/forecast`,
+`/api/research`), and writes the JSON beside a copy of `web/` in `_site/`. The page asks
+`/api/*` first and falls back to those pre-rendered files, so the same `web/app.js` works
+against the Node server locally and on Pages.
+
+Build the bundle yourself with `npm run build:site` and serve `_site/` with any static
+file server. The forecast covers the next 14 days from the build date; set
+`PAGES_FORECAST_DAYS` to change the window.
+
 ### Editing the UI with Live Server
 
 `web/` is plain HTML/CSS/JS, so VS Code Live Server can serve it on 5501 with live
@@ -175,6 +189,8 @@ web/styles.css          dark "night water" theme, responsive
 web/app.js              vanilla SPA: rail, hero, forecast, lake, research tabs
 scripts/solunar.js      CLI forecast
 scripts/research.js     CLI research report
+scripts/export-static.js  builds the static Pages bundle in _site/
+.github/workflows/pages.yml  builds and deploys _site/ to GitHub Pages
 test/                   astro, solunar, lake forecast, research, server, dashboard (85 tests)
 ```
 

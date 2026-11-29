@@ -10,6 +10,7 @@
   "scripts": {
     "start": "node server/index.js",
     "dev": "node --watch server/index.js",
+    "build:site": "node scripts/export-static.js",
     "test": "node --test",
     "solunar": "node scripts/solunar.js",
     "research": "node scripts/research.js"

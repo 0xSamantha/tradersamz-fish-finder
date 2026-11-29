@@ -3,6 +3,9 @@ node_modules/
 *.log
 .env
 
+# Static Pages bundle from scripts/export-static.js
+/_site/
+
 # Scratch output from the CLIs
 /tmp/
 server/data/*.tmp
