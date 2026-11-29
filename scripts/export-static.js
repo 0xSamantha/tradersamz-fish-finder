@@ -41,6 +41,7 @@ async function main() {
     'index.html',
     'styles.css',
     'app.js',
+    'icon.svg',
     'favicon.ico',
     'icon-192.png',
     'icon-512.png',
