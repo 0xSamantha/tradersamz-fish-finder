@@ -37,7 +37,16 @@ async function writeJson(path, body) {
 async function main() {
   await rm(SITE, { recursive: true, force: true });
   await mkdir(SITE, { recursive: true });
-  for (const file of ['index.html', 'styles.css', 'app.js']) {
+  for (const file of [
+    'index.html',
+    'styles.css',
+    'app.js',
+    'favicon.ico',
+    'icon-192.png',
+    'icon-512.png',
+    'apple-touch-icon.png',
+    'site.webmanifest',
+  ]) {
     await cp(join(WEB, file), join(SITE, file));
   }
 
