@@ -1,11 +1,3 @@
-// Dependency-free sun & moon ephemeris.
-//
-// Model: Paul Schlyter's low-precision solar/lunar theory (moon longitude
-// accurate to roughly 1 arc-minute after the main perturbation terms) plus
-// Meeus' sidereal-time formula. That gives rise/set times good to about
-// 1-2 minutes and illuminated fraction good to about 0.1% - plenty for
-// solunar (moon-phase) fishing forecasts. Not for navigation.
-
 export const RAD = Math.PI / 180;
 export const DEG = 180 / Math.PI;
 export const SYNODIC_MONTH = 29.530588853;
@@ -18,24 +10,16 @@ const asin = (x) => Math.asin(Math.max(-1, Math.min(1, x))) * DEG;
 
 export const norm360 = (x) => ((x % 360) + 360) % 360;
 
-/** Unix epoch -> Julian Day (UTC based). */
 export const toJulian = (date) => date.getTime() / 86400000 + 2440587.5;
-/** Julian Day -> Date. */
 export const fromJulian = (jd) => new Date((jd - 2440587.5) * 86400000);
 
-/** Days since 2000-01-00 00:00 (Schlyter's epoch). */
 const daysSinceSchlyterEpoch = (jd) => jd - 2451543.5;
-
-// ---------------------------------------------------------------------------
-// Sun
-// ---------------------------------------------------------------------------
 
 function sunEcliptic(d) {
   const w = 282.9404 + 4.70935e-5 * d; // longitude of perihelion
   const e = 0.016709 - 1.151e-9 * d; // eccentricity
   const M = norm360(356.047 + 0.9856002585 * d); // mean anomaly
 
-  // Eccentric anomaly (one Newton step is ample at this eccentricity).
   const E = M + DEG * e * sin(M) * (1 + e * cos(M));
 
   const xv = cos(E) - e;
@@ -60,7 +44,6 @@ function eclipticToEquatorial(lon, lat, eps) {
   return { ra: norm360(atan2(ye, x)), dec: asin(ze) };
 }
 
-/** Geocentric position of the Sun. */
 export function sunPosition(dateOrJd) {
   const jd = typeof dateOrJd === 'number' ? dateOrJd : toJulian(dateOrJd);
   const d = daysSinceSchlyterEpoch(jd);
@@ -70,10 +53,6 @@ export function sunPosition(dateOrJd) {
   return { jd, lon: s.lon, lat: 0, ra, dec, distanceAu: s.r };
 }
 
-// ---------------------------------------------------------------------------
-// Moon
-// ---------------------------------------------------------------------------
-
 function moonEcliptic(d) {
   const N = 125.1228 - 0.0529538083 * d; // longitude of ascending node
   const i = 5.1454; // inclination
@@ -82,7 +61,6 @@ function moonEcliptic(d) {
   const e = 0.0549;
   const M = norm360(115.3654 + 13.0649929509 * d); // mean anomaly
 
-  // Kepler's equation, 3 Newton iterations.
   let E = M + DEG * e * sin(M) * (1 + e * cos(M));
   for (let k = 0; k < 3; k += 1) {
     E -= (E - DEG * e * sin(E) - M) / (1 - e * cos(E));
@@ -101,7 +79,6 @@ function moonEcliptic(d) {
   let lon = norm360(atan2(yh, xh));
   let lat = atan2(zh, Math.sqrt(xh * xh + yh * yh));
 
-  // Main perturbations (Schlyter), degrees.
   const sun = sunEcliptic(d);
   const Ls = norm360(sun.meanAnomaly + sun.perihelion); // sun mean longitude
   const Lm = norm360(N + w + M); // moon mean longitude
@@ -136,7 +113,6 @@ function moonEcliptic(d) {
   return { lon: norm360(lon), lat, r };
 }
 
-/** Geocentric position of the Moon. */
 export function moonPosition(dateOrJd) {
   const jd = typeof dateOrJd === 'number' ? dateOrJd : toJulian(dateOrJd);
   const d = daysSinceSchlyterEpoch(jd);
@@ -145,10 +121,6 @@ export function moonPosition(dateOrJd) {
   const { ra, dec } = eclipticToEquatorial(m.lon, m.lat, eps);
   return { jd, lon: m.lon, lat: m.lat, ra, dec, distanceKm: m.r * EARTH_RADIUS_KM };
 }
-
-// ---------------------------------------------------------------------------
-// Phase
-// ---------------------------------------------------------------------------
 
 const PHASES = [
   { name: 'New Moon', emoji: '\u{1F311}', key: 'new' },
@@ -163,11 +135,8 @@ const PHASES = [
 
 export const PHASE_TABLE = PHASES;
 
-/** Phase bucket from elongation angle (0 = new, 180 = full, 360 = new). */
 export function phaseNameFromAngle(angleDeg, illumination = null) {
   const index = Math.round(norm360(angleDeg) / 45) % 8;
-  // The quarter buckets are 45 deg wide, so a 70%-lit moon would still read
-  // "First Quarter". Fall back to gibbous/crescent when the disk disagrees.
   if (illumination != null && (index === 2 || index === 6)) {
     if (illumination > 0.62) return index === 2 ? PHASES[3] : PHASES[5];
     if (illumination < 0.38) return index === 2 ? PHASES[1] : PHASES[7];
@@ -175,10 +144,6 @@ export function phaseNameFromAngle(angleDeg, illumination = null) {
   return PHASES[index];
 }
 
-/**
- * Moon phase facts at an instant.
- * angleDeg: 0 = new, 90 = first quarter, 180 = full, 270 = last quarter.
- */
 export function moonPhase(dateOrJd) {
   const jd = typeof dateOrJd === 'number' ? dateOrJd : toJulian(dateOrJd);
   const d = daysSinceSchlyterEpoch(jd);
@@ -197,16 +162,10 @@ export function moonPhase(dateOrJd) {
     name: phase.name,
     key: phase.key,
     emoji: phase.emoji,
-    // 1 at new & full moon (strongest solunar days), 0 at the quarters
     phaseStrength: Math.abs(cos(angleDeg)),
   };
 }
 
-// ---------------------------------------------------------------------------
-// Sidereal time, altitude, rise/set
-// ---------------------------------------------------------------------------
-
-/** Greenwich mean sidereal time, degrees (UT1 ~= UTC). */
 export function gmstDeg(jd) {
   const T = (jd - 2451545.0) / 36525;
   return norm360(
@@ -217,7 +176,6 @@ export function gmstDeg(jd) {
   );
 }
 
-/** Altitude (degrees) of a body with the given RA/Dec, at lat/lng, at jd. */
 export function altitudeAt(jd, lat, lng, ra, dec) {
   const lst = norm360(gmstDeg(jd) + lng);
   const hourAngle = norm360(lst - ra);
@@ -237,7 +195,6 @@ function bisect(fn, target, jdLo, jdHi) {
   return (lo + hi) / 2;
 }
 
-/** Find crossings of altitude through h0 within [jdStart, jdEnd]. */
 function findCrossings(altFn, jdStart, jdEnd, stepDays, h0) {
   const events = [];
   let prevJd = jdStart;
@@ -254,7 +211,6 @@ function findCrossings(altFn, jdStart, jdEnd, stepDays, h0) {
   return events;
 }
 
-/** Local max/min of a scalar function: coarse scan + parabolic refinement. */
 function findExtrema(fn, jdStart, jdEnd, stepDays) {
   const best = { max: null, min: null };
   let a = fn(jdStart);
@@ -283,7 +239,6 @@ function findExtrema(fn, jdStart, jdEnd, stepDays) {
 const REFRACTION_SUN = -0.833; // standard sunrise/sunset altitude
 const MOON_H0 = 0.125; // refraction + mean parallax
 
-/** Sun events for a window (values are Julian days, or null). */
 export function sunTimes(jdStart, jdEnd, lat, lng) {
   const altFn = (jd) => {
     const p = sunPosition(jd);
@@ -299,12 +254,6 @@ export function sunTimes(jdStart, jdEnd, lat, lng) {
   };
 }
 
-/**
- * Moon events for a window.
- * transit   = moon overhead (upper culmination) -> major period
- * underfoot = moon under the earth (lower culmination) -> major period
- * moonrise / moonset -> minor periods
- */
 export function moonTimes(jdStart, jdEnd, lat, lng) {
   const altFn = (jd) => {
     const p = moonPosition(jd);
@@ -312,8 +261,6 @@ export function moonTimes(jdStart, jdEnd, lat, lng) {
   };
   const events = findCrossings(altFn, jdStart, jdEnd, 10 / 1440, MOON_H0);
 
-  // Culminations: unwrap the moon's hour angle (which advances ~348 deg/day)
-  // and find each upward crossing of a multiple of 180 deg.
   const step = 10 / 1440;
   const transits = [];
   const underfoots = [];
@@ -354,7 +301,6 @@ export function moonTimes(jdStart, jdEnd, lat, lng) {
   };
 }
 
-/** Illuminated fraction (0..1) and distance, for display. */
 export function moonIllumination(jd) {
   const p = moonPhase(jd);
   return {
@@ -363,10 +309,6 @@ export function moonIllumination(jd) {
     distanceKm: Math.round(moonPosition(jd).distanceKm),
   };
 }
-
-// ---------------------------------------------------------------------------
-// Zodiac position + next/previous phase instants
-// ---------------------------------------------------------------------------
 
 const ZODIAC = [
   { name: 'Aries', glyph: '\u2648' },
@@ -385,13 +327,11 @@ const ZODIAC = [
 
 export const ZODIAC_SIGNS = ZODIAC;
 
-/** Tropical zodiac sign containing an ecliptic longitude (degrees). */
 export function zodiacSign(lonDeg) {
   const index = Math.floor(norm360(lonDeg) / 30) % 12;
   return { ...ZODIAC[index], longitude: norm360(lonDeg) };
 }
 
-/** Sign the moon occupies at an instant (what solunar tables call "moon in X"). */
 export function moonSign(dateOrJd) {
   const jd = typeof dateOrJd === 'number' ? dateOrJd : toJulian(dateOrJd);
   return zodiacSign(moonPosition(jd).lon);
@@ -402,10 +342,6 @@ function elongationAt(jd) {
   return norm360(moonEcliptic(d).lon - sunEcliptic(d).lon);
 }
 
-/**
- * Next instant the moon reaches a phase angle (0 new, 90 first quarter,
- * 180 full, 270 last quarter). One synodic month is the search bound.
- */
 export function nextPhase(jdStart, targetAngleDeg) {
   const step = 2 / 24; // elongation moves ~1.02 deg per 2h step
   const target = norm360(targetAngleDeg);
@@ -414,7 +350,6 @@ export function nextPhase(jdStart, targetAngleDeg) {
   for (let jd = jdStart + step; jd <= jdStart + SYNODIC_MONTH + 2; jd += step) {
     const cur = norm360(elongationAt(jd) - target);
     if (prev > 180 && cur < 180) {
-      // distance-to-target closed to zero and wrapped: that is the instant
       const f = (360 - prev) / (360 - prev + cur || 1);
       return prevJd + f * (jd - prevJd);
     }

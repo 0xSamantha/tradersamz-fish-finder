@@ -1,10 +1,3 @@
-// Builds the static GitHub Pages bundle in _site/.
-//
-// Pages cannot run the Node API, so this script starts the real server on an
-// ephemeral loopback port, crawls every endpoint the dashboard can request, and
-// writes the JSON beside a copy of web/. web/app.js asks /api/* first and falls
-// back to these files, so both hosts run the same client.
-
 import { cp, mkdir, rm, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -69,7 +62,6 @@ async function main() {
     const lakeIds = lakesBody.lakes.map((lake) => lake.id);
     await writeJson('api/lakes.json', lakesBody);
 
-    // Lake detail, plus the species ids the research tab can ask for.
     const speciesByLake = new Map();
     for (const id of lakeIds) {
       const detail = await get(`/api/lakes/${encodeURIComponent(id)}`);
@@ -86,8 +78,6 @@ async function main() {
       speciesByLake.set(id, [...species]);
     }
 
-    // Today's rail plus a forecast for every day of the horizon. A daily Pages
-    // run keeps the window full; today.json is the alias for the build date.
     const today = todayIso();
     const dates = datesFrom(today, HORIZON_DAYS);
     for (const date of dates) {
@@ -104,8 +94,6 @@ async function main() {
       }
     }
 
-    // Research is deterministic per lake/month/species, so export every combo
-    // the species and month selects can produce.
     for (const id of lakeIds) {
       for (let month = 1; month <= 12; month += 1) {
         await writeJson(`api/research/${id}/${month}/all.json`, await get(`/api/research?lake=${id}&month=${month}`));

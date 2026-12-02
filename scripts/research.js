@@ -1,8 +1,4 @@
 #!/usr/bin/env node
-// Catch research from the command line.
-//
-//   npm run research -- --lake murray --species largemouth-bass --month 6
-//   node scripts/research.js --lake jennings --json
 
 import { parseArgs } from 'node:util';
 import { buildReport, listLakes, listSpecies } from '../server/lib/research.js';

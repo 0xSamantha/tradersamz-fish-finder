@@ -1,8 +1,4 @@
 #!/usr/bin/env node
-// Solunar forecast from the command line.
-//
-//   npm run solunar -- --lake murray --days 7
-//   node scripts/solunar.js --lake cuyamaca --date 2026-12-24 --json
 
 import { parseArgs } from 'node:util';
 import { getLake, listLakes } from '../server/lib/research.js';

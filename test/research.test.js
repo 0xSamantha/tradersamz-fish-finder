@@ -187,8 +187,6 @@ test('catchesFor narrows by lake, species and month', () => {
   assert.equal(catchesFor({ lakeId: 'loveland' }).length, 0);
 });
 
-
-
 test('report assembles lake facts, species, depth and confidence', () => {
   const report = buildReport({ lakeId: 'murray', speciesId: 'largemouth-bass', month: 6 });
   assert.equal(report.lake.id, 'murray');
@@ -236,8 +234,6 @@ test('report defaults to the first species and clamps the month', () => {
 });
 
 test('a lake with no confirmed list falls back to its angler-reported fish', () => {
-  // Loveland and Wohlford publish no operator-confirmed species, which used to
-  // produce a report with no species, no baits and no notes at all.
   const report = buildReport({ lakeId: 'loveland', month: 6 });
   assert.ok(report.species, 'a species is still selected');
   assert.equal(report.species.confirmation, 'unverified');
@@ -305,11 +301,9 @@ test('Sweetwater Reservoir is recorded with its own published rules', () => {
   assert.equal(lake.stats.maxDepthFt, 108);
   assert.equal(lake.stats.capacityAcreFeet, 27689);
   assert.equal(lake.stats.yearBuilt, 1888);
-  // Unpublished elevation stays null; the USGS lookup is labelled approximate.
   assert.equal(lake.stats.elevationFt, null);
   assert.equal(lake.stats.elevationFtApprox, 222);
 
-  // Friday-Monday program is the reason this lake needs a gate check.
   assert.deepEqual(lake.fishingDays, ['Fri', 'Sat', 'Sun', 'Mon']);
   assert.match(lake.access.hours, /Tuesday, Wednesday and Thursday/);
   assert.match(lake.access.license, /State Fishing License/);
@@ -317,7 +311,6 @@ test('Sweetwater Reservoir is recorded with its own published rules', () => {
   assert.ok(lake.access.fees.some((fee) => fee.includes('suspended')));
   assert.ok(lake.access.rules.some((rule) => rule.includes('No live freshwater bait')));
 
-  // No stocking calendar is published, so nothing may be invented for it.
   assert.deepEqual(stockingSeasons('sweetwater'), []);
   assert.equal(stockingEvents({ lakeId: 'sweetwater' }).length, 0);
   assert.equal(listLakes().find((entry) => entry.id === 'sweetwater').hasStockingData, false);
@@ -371,8 +364,6 @@ test('two lakes never return an identical research payload for one species', () 
   const santee = june('santee');
   const sweetwater = june('sweetwater');
 
-  // Baits and field notes legitimately come from the shared species reference,
-  // so the lake-specific block is what has to differ.
   assert.notEqual(murray.lakeSpecific.depthCharacter, santee.lakeSpecific.depthCharacter);
   assert.notEqual(santee.lakeSpecific.depthCharacter, sweetwater.lakeSpecific.depthCharacter);
   assert.ok(sweetwater.lakeSpecific.gateNote, 'Sweetwater publishes fixed fishing days');

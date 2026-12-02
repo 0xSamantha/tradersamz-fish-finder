@@ -1,22 +1,3 @@
-// Lake-aware layer on top of the astronomy-only solunar forecast.
-//
-// The pure solunar model scores the sky, and San Diego County is small enough
-// that the sky is the same over every lake on a given day - which is why every
-// lake used to show the same number. This module adds the three things that
-// actually differ between them:
-//
-//   thermal  - the modeled surface temperature read against the temperature
-//              windows of the fish that are *listed for that lake*, weighted
-//              towards the best-matched species so a trout lake is not punished
-//              for unstocked bass.
-//   stocking - how close a published plant date is. Only lakes with a dated
-//              calendar can earn these points.
-//   access   - whether the gate is even open that weekday (Sweetwater is
-//              Friday-Monday, Jennings Friday-Sunday).
-//
-// Everything is deterministic and bounded, and the base solunar score is
-// returned alongside so the UI can show the split.
-
 import { forecast, ratingLabel } from './solunar.js';
 import {
   lakeSpecies,
@@ -35,13 +16,11 @@ const round1 = (v) => Math.round(v * 10) / 10;
 const utcDay = (isoDate) => Date.parse(`${isoDate}T00:00:00Z`);
 const lowerFirst = (text) => (text ? text[0].toLowerCase() + text.slice(1) : text);
 
-/** "2026-11-27" -> "Fri". Calendar weekday, independent of time zone. */
 export function weekdayOf(isoDate) {
   const t = utcDay(isoDate);
   return Number.isFinite(t) ? WEEKDAYS[new Date(t).getUTCDay()] : null;
 }
 
-/** Is the fishing program open on this date? `open: null` means unpublished. */
 export function accessFor(lake, isoDate) {
   const weekday = weekdayOf(isoDate);
   const days = lake?.fishingDays ?? null;
@@ -66,7 +45,6 @@ export function accessFor(lake, isoDate) {
   };
 }
 
-/** 0-1 fit of one species to the water temperature. */
 export function fitForSpecies(species, waterF) {
   const [optLo, optHi] = species.optimalWaterF;
   if (waterF >= optLo && waterF <= optHi) return 1;
@@ -77,13 +55,6 @@ export function fitForSpecies(species, waterF) {
   return insideActive ? fit : fit * 0.55;
 }
 
-
-/**
- * How switched-on this lake's fish are at a given water temperature.
- * Blend of the mean fit (whole-lake picture) and the best fit (is anything
- * biting) so neither a single dormant species nor a single hot species
- * dominates.
- */
 export function thermalFit(lake, waterF) {
   const listed = lakeSpecies(lake).verified.filter((entry) => entry.species);
   const pool = listed.length ? listed : lakeSpecies(lake).unverified.filter((entry) => entry.species);
@@ -126,7 +97,6 @@ export function thermalFit(lake, waterF) {
   };
 }
 
-/** Points from the nearest published plant date, if the lake has one. */
 export function stockingBoost(lakeId, isoDate) {
   const seasons = stockingSeasons(lakeId);
   const events = stockingEvents({ lakeId });
@@ -169,7 +139,6 @@ export function stockingBoost(lakeId, isoDate) {
   };
 }
 
-/** The complete lake adjustment for one date. */
 export function lakeFactors({ lake, isoDate }) {
   const month = Number(isoDate.slice(5, 7));
   const waterF = surfaceTempEstimate(lake, month);
@@ -188,7 +157,6 @@ export function lakeFactors({ lake, isoDate }) {
   };
 }
 
-/** The adjusted rating object, keeping the astronomy-only score visible. */
 export function rateLakeDay(rating, factors) {
   const score = clamp(rating.score + factors.points, 5, 99);
   const label = ratingLabel(score);
@@ -205,10 +173,6 @@ export function rateLakeDay(rating, factors) {
   return { score, label: label.label, tone: label.tone, reasons, base: rating.score };
 }
 
-/**
- * Drop-in replacement for solunar forecast() that applies the lake layer.
- * With `lake` null it returns the untouched astronomy forecast.
- */
 export function forecastForLake({
   lat,
   lng,
@@ -255,4 +219,3 @@ export function forecastForLake({
     days: out,
   };
 }
-

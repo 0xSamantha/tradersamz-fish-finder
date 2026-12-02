@@ -1,7 +1,3 @@
-// The lake layer is what stops every lake showing the same number: the
-// solunar score is a property of the sky, so the per-lake adjustment has to
-// carry the difference. These tests pin that behaviour down.
-
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
@@ -61,7 +57,6 @@ test('thermalFit weights the lake’s own species list', () => {
   assert.ok(winterTrout.fit > winterBass.fit, 'a trout lake suits cold water better than a bass pond');
   assert.ok(winterTrout.species.some((entry) => entry.name === 'Rainbow Trout'));
 
-  // Lakes with no operator-confirmed fish still score, using the reports.
   const wohlford = thermalFit(getLake('wohlford'), 70);
   assert.equal(wohlford.basis, 'angler-reported');
   assert.ok(wohlford.fit > 0);
@@ -81,13 +76,11 @@ test('stockingBoost only rewards lakes with dated plants', () => {
   const farOff = stockingBoost('santee', '2026-03-02');
   assert.ok(farOff.points >= 0 && farOff.points <= 6);
 
-  // Jennings publishes seasons but no dated plants in the dataset.
   const jennings = stockingBoost('jennings', '2026-12-04');
   assert.equal(jennings.points, 0);
   assert.equal(jennings.hasCalendar, true);
   assert.match(jennings.note, /no dated plants/);
 
-  // Sweetwater publishes nothing at all about stocking.
   const sweetwater = stockingBoost('sweetwater', '2026-12-04');
   assert.equal(sweetwater.points, 0);
   assert.equal(sweetwater.hasCalendar, false);
@@ -136,8 +129,6 @@ test('rateLakeDay keeps the astronomy score visible', () => {
   assert.ok(floor.reasons.some((reason) => reason.includes('Gate closed')));
 });
 
-
-
 test('forecastForLake applies the lake layer and keeps the base score', () => {
   const lake = getLake('santee');
   const options = {
@@ -162,7 +153,6 @@ test('forecastForLake applies the lake layer and keeps the base score', () => {
     assert.ok(day.lake.stocking.note.length > 0);
   }
 
-  // The plant date must move the number, otherwise nothing differs between lakes.
   assert.notEqual(out.days[0].rating.score, base.days[0].rating.score);
   assert.equal(out.bestDay.score, Math.max(...out.days.map((day) => day.rating.score)));
 });

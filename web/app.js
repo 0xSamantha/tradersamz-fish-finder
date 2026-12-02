@@ -1,6 +1,3 @@
-// Trader Samz’ Fish Finder — dashboard logic.
-// Vanilla JS, no build step. Talks to the JSON API in server/index.js.
-
 const $ = (sel, root = document) => root.querySelector(sel);
 
 const TABS = [
@@ -23,8 +20,6 @@ const state = {
   researchSpecies: '',
   researchMonth: new Date().getMonth() + 1,
 };
-
-// ------------------------------------------------------------------ helpers
 
 function h(tag, attrs = {}, ...children) {
   const el = document.createElement(tag);
@@ -61,8 +56,6 @@ const shortDate = (iso) =>
 
 const todayIso = () => new Date().toLocaleDateString('en-CA', { timeZone: TZ });
 
-// GitHub Pages is static, so /api/* is its 404 page. These are the copies
-// scripts/export-static.js pre-renders into the published bundle.
 function staticApiPaths(path) {
   const [route, query = ''] = path.split('?');
   const params = new URLSearchParams(query);
@@ -110,7 +103,6 @@ async function api(path) {
       try {
         return await getJson(candidate);
       } catch {
-        // Try the next pre-rendered file, then report the API's own error.
       }
     }
     throw err;
@@ -140,8 +132,6 @@ function tickClock() {
   el.title = `Local time in ${TZ.replace('_', ' ')}`;
 }
 
-// -------------------------------------------------------------------- hash
-
 function readHash() {
   const params = new URLSearchParams(location.hash.replace(/^#/, ''));
   return {
@@ -159,8 +149,6 @@ function syncHash() {
   const next = `#${params.toString()}`;
   if (location.hash !== next) history.replaceState(null, '', next);
 }
-
-// -------------------------------------------------------------------- rail
 
 function renderRail() {
   const rail = $('#lake-rail');
@@ -200,8 +188,6 @@ function renderRail() {
   );
 }
 
-// ------------------------------------------------------------- lake loading
-
 async function selectLake(lakeId, { updateHash = true } = {}) {
   const lake = state.lakes.find((l) => l.id === lakeId);
   if (!lake) return;
@@ -209,7 +195,6 @@ async function selectLake(lakeId, { updateHash = true } = {}) {
   try {
     localStorage.setItem('ff.lake', lakeId);
   } catch {
-    /* private mode - ignore */
   }
 
   const hero = $('#lake-hero');
@@ -243,8 +228,6 @@ function renderAll() {
   renderTabBody();
 }
 
-// -------------------------------------------------------------------- hero
-
 function fact(label, value) {
   return h('div', {}, h('dt', { text: label }), h('dd', { text: value ?? '—' }));
 }
@@ -263,7 +246,6 @@ const TONE_COLOR = {
   slow: 'var(--slow)',
 };
 
-/** 8 -> "+8", -5 -> "-5", 0 -> "0" */
 const signed = (n) => (Number(n) > 0 ? `+${n}` : String(Number(n ?? 0)));
 
 function renderHero() {
@@ -348,8 +330,6 @@ function renderHero() {
   );
 }
 
-// -------------------------------------------------------------------- tabs
-
 function renderTabs() {
   const nav = $('#tabs');
   nav.replaceChildren(
@@ -383,8 +363,6 @@ function renderTabBody() {
     loadResearch();
   } else body.replaceChildren(...renderForecastTab().filter(Boolean));
 }
-
-// ----------------------------------------------------------------- forecast
 
 const pcent = (min) => clamp((min / 1440) * 100, 0, 100);
 const hourLabel = (hour) => {
@@ -469,7 +447,7 @@ function hourlyCard(day) {
     h('p', {
       class: 'small muted',
       style: { marginTop: '10px' },
-      text: 'Solunar periods plus the sunrise and sunset low-light windows, in local hours. Night hours are shaded blue.',
+      text: 'Solunar periods and low-light windows, in local time. Night hours are shaded blue.',
     }),
   );
 }
@@ -555,8 +533,6 @@ function timelineCard(day) {
   );
 }
 
-
-
 function windowsCard(day) {
   const rows = day.periods.map((period) =>
     h(
@@ -593,7 +569,7 @@ function windowsCard(day) {
       'div',
       { class: 'card-head' },
       h('h3', { text: 'Windows for this day' }),
-      h('span', { class: 'hint', text: 'fish window = the slice worth being on the water' }),
+      h('span', { class: 'hint', text: 'fish window = best time on the water' }),
     ),
     h(
       'table',
@@ -616,7 +592,6 @@ function windowsCard(day) {
     ),
   );
 }
-
 
 function renderForecastTab() {
   const body = state.forecast;
@@ -705,7 +680,7 @@ function renderForecastTab() {
         h('p', {
           class: 'small muted',
           style: { marginTop: '10px' },
-          text: 'Local lake time. Phase instants are true elongation crossings, not clock-rounded.',
+          text: 'Local lake time.',
         }),
       ),
     ),
@@ -716,9 +691,6 @@ function renderForecastTab() {
     ),
   ];
 }
-
-
-// ---------------------------------------------------------------- lake tab
 
 function statTile(label, value, note) {
   return h(
@@ -1013,10 +985,6 @@ function renderLakeTab() {
   ];
 }
 
-
-
-// ------------------------------------------------------------ research tab
-
 const MONTH_NAMES = [
   'January', 'February', 'March', 'April', 'May', 'June',
   'July', 'August', 'September', 'October', 'November', 'December',
@@ -1119,7 +1087,7 @@ function catchTable(catches) {
   if (!catches.length) {
     return h('p', {
       class: 'small muted',
-      text: 'No sourced catch records for this lake and species. Nothing is invented to fill the gap.',
+      text: 'No sourced catch records for this lake and species.',
     });
   }
   return h(
@@ -1183,8 +1151,6 @@ function card(title, hint, ...children) {
 
 function renderResearch(report) {
   const status = report.status;
-  // "local" means the species is operator-confirmed at *this* lake, so the
-  // bait/depth advice is specific rather than county-wide boilerplate.
   const local = report.species?.confirmation === 'verified';
   const statusClass =
     { prime: 'badge-ok', shoulder: 'badge-prime', warm: 'badge-warn', cold: 'badge-minor' }[status?.key] ??
@@ -1313,8 +1279,8 @@ function renderResearch(report) {
       ),
     ),
     card(
-      'Read this before you go',
-      'honesty box',
+      'Notes',
+      '',
       h('ul', { class: 'list' }, ...report.caveats.map((caveat) => h('li', { text: caveat }))),
       h(
         'p',
@@ -1331,11 +1297,8 @@ function renderResearch(report) {
   ];
 }
 
-// -------------------------------------------------------------------- boot
-
 let clockTimer = null;
 
-/** Put the shell back into its loading state, for the retry path. */
 function loadingState() {
   const rail = $('#lake-rail');
   if (rail) rail.replaceChildren(h('p', { class: 'muted small', text: 'Loading lakes…' }));
@@ -1347,18 +1310,11 @@ function loadingState() {
   }
 }
 
-/**
- * The skeleton shimmered forever whenever the API was unreachable — which is
- * exactly what a static file server (Live Server) looks like: the page loads,
- * every /api call 404s, and nothing fills in. Say so instead, and offer a retry.
- */
-function renderOffline(err, headline = 'The data layer is not running') {
+function renderOffline(err, headline = 'Data unavailable') {
   if (!state.lakes.length) {
     const rail = $('#lake-rail');
     if (rail) {
-      rail.replaceChildren(
-        h('p', { class: 'muted small', text: 'No lakes listed — the API did not answer.' }),
-      );
+      rail.replaceChildren(h('p', { class: 'muted small', text: 'No lakes available.' }));
     }
   }
 
@@ -1367,32 +1323,24 @@ function renderOffline(err, headline = 'The data layer is not running') {
   hero.classList.remove('skeleton');
   hero.classList.add('hero-offline');
   hero.replaceChildren(
-    h('p', { class: 'eyebrow', text: 'Dashboard offline' }),
+    h('p', { class: 'eyebrow', text: 'Offline' }),
     h('h1', { text: headline }),
-    h('p', { class: 'hero-sub', text: `The page loaded, but ${err.message}` }),
-    h(
-      'p',
-      { class: 'hero-rec' },
-      'Every number here comes from the Node server in server/ — this page cannot compute them on its own. Start it, then retry:',
-    ),
+    h('p', { class: 'hero-sub', text: err.message }),
+    h('p', { class: 'hero-rec' }, 'Start the local server, then retry:'),
     h(
       'div',
       { class: 'hero-actions' },
       h('code', { class: 'mono', text: 'npm start' }),
       h('button', { type: 'button', text: 'Retry', onclick: retryBoot }),
     ),
-    h(
-      'p',
-      { class: 'small muted' },
-      'If port 3000 is taken by another app, use PORT=3001 npm start. Serving web/ with a static file server alone will always land here.',
-    ),
+    h('p', { class: 'small muted' }, 'If port 3000 is in use, run PORT=3001 npm start.'),
   );
 }
 
 async function retryBoot() {
   loadingState();
   const ok = await boot();
-  if (!ok) toast('Still no answer from the API — is the server running?');
+  if (!ok) toast('No response from the server.');
 }
 
 async function boot() {
@@ -1441,4 +1389,3 @@ window.addEventListener('hashchange', () => {
 });
 
 boot();
-

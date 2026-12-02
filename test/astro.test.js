@@ -142,4 +142,3 @@ test('toJulian round-trips through the Unix epoch', () => {
   const back = new Date((jd - 2440587.5) * 86400000);
   assert.equal(back.toISOString(), date.toISOString());
 });
-

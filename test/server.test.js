@@ -129,10 +129,8 @@ test('today endpoint rates every lake and sorts best first', async () => {
   assert.deepEqual(scores, [...scores].sort((a, b) => b - a));
   assert.equal(body.date, '2026-11-27');
 
-  // The whole point of the lake layer: the eight rows are not one number.
   assert.ok(new Set(scores).size > 1, 'lakes must not share an identical score');
 
-  // Sweetwater's gate is published, so the row says whether it is open.
   const sweetwater = body.lakes.find((row) => row.lakeId === 'sweetwater');
   assert.equal(sweetwater.access.known, true);
   assert.equal(sweetwater.access.open, true, '27 November 2026 is a Friday');
@@ -214,16 +212,12 @@ test('unknown paths fall back to the single page app', async () => {
 });
 
 test('path traversal is refused', async () => {
-  // Encoded slashes survive URL normalisation, decode to "..", and must be
-  // rejected by the static-file guard.
   for (const path of ['/%2f..%2fpackage.json', '/..%2fpackage.json', '/%2e%2e%2fpackage.json']) {
     const res = await get(path);
     assert.equal(res.status, 403, `${path} -> ${res.status}`);
     assert.ok(!(await res.text()).includes('"scripts"'), `${path} leaked package.json`);
   }
 
-  // A plain ../ is normalised away by the URL parser, so it becomes an SPA
-  // route - which must still not serve the repo file.
   const normalised = await get('/../package.json');
   assert.ok(!(await normalised.text()).includes('"scripts"'));
 });
@@ -244,8 +238,6 @@ test('HEAD returns headers without a body', async () => {
 });
 
 test('a busy port prints a hint instead of an EADDRINUSE stack', async () => {
-  // Port 3000 is the default and shared machines are full of dev servers, so
-  // start() has to say which port is taken and how to move — not crash opaquely.
   const blocker = createNetServer();
   await new Promise((resolve) => blocker.listen(0, '127.0.0.1', resolve));
   const { port } = blocker.address();

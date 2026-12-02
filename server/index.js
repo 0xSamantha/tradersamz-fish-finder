@@ -1,15 +1,3 @@
-// Zero-dependency HTTP server: JSON API plus the static dashboard in web/.
-//
-//   GET /api/health
-//   GET /api/lakes
-//   GET /api/lakes/:id
-//   GET /api/forecast?lake=murray&days=7&date=2026-11-27
-//   GET /api/forecast?lat=32.78&lng=-117.04
-//   GET /api/research?lake=murray&species=largemouth-bass&month=6
-//   GET /api/stocking?lake=santee&month=12
-//   GET /api/search?q=topwater
-//   GET /                          -> web/index.html
-
 import { createServer as createHttpServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { extname, resolve, sep } from 'node:path';
@@ -69,7 +57,6 @@ function num(value, fallback = null) {
   return Number.isFinite(n) ? n : fallback;
 }
 
-/** Resolve ?lake= or ?lat=&lng= into a forecast site. */
 function forecastSite(params) {
   const lakeId = params.get('lake');
   if (lakeId) {
@@ -123,7 +110,6 @@ function handleApi(req, res, url) {
     return sendJson(res, 200, { count: listLakes().length, lakes: listLakes() });
   }
 
-  // One call for the sidebar: today's rating for every lake.
   if (pathname === '/api/today') {
     const days = num(params.get('days'), 1);
     const startDate = params.get('date');
@@ -235,7 +221,6 @@ async function serveStatic(req, res, pathname) {
   try {
     body = await readFile(file);
   } catch {
-    // Single page app: unknown paths fall back to index.html.
     file = resolve(WEB_ROOT, 'index.html');
     try {
       body = await readFile(file);
@@ -282,8 +267,6 @@ export function createServer() {
 export function start({ port = Number(process.env.PORT ?? 3000), host = process.env.HOST ?? '127.0.0.1' } = {}) {
   const server = createServer();
 
-  // A busy port is the most likely thing to go wrong in a dev machine full of
-  // other servers, so say which port and what to do instead of dumping a stack.
   server.on('error', (err) => {
     if (err.code === 'EADDRINUSE') {
       console.error(`Port ${port} is already in use on ${host}.`);

@@ -1,7 +1,3 @@
-// End-to-end dashboard test: a tiny DOM shim drives the real web/app.js
-// against the real HTTP server, so template bugs and payload mismatches fail
-// here instead of in a browser.
-
 import test, { before, after } from 'node:test';
 import assert from 'node:assert/strict';
 
@@ -100,7 +96,6 @@ class FakeNode {
     };
   }
 
-  /** Depth-first search for a clickable node whose text matches. */
   find(predicate) {
     if (predicate(this)) return this;
     for (const child of this.children) {
@@ -207,13 +202,11 @@ test('the rail lists all eight lakes with today’s rating', () => {
   for (const score of scores) assert.match(score.textContent, /^\d{1,3}$/);
   assert.equal(el('lake-rail').findAll((node) => node.getAttribute('aria-current') === 'true').length, 1);
 
-  // Eight lakes must not all show the same number - that was the bug.
   const values = new Set(scores.map((score) => score.textContent));
   assert.ok(values.size > 1, `every lake rendered the same score: ${[...values].join(', ')}`);
 });
 
 test('the hero renders the lake, rating, moon phase and sun times', async () => {
-  // The app opens on the best-rated lake of the day, so pick one explicitly.
   const murrayButton = el('lake-rail')
     .findAll((node) => node.tagName === 'BUTTON')
     .find((node) => node.textContent.includes('Murray'));
@@ -257,7 +250,6 @@ test('clicking a day card updates the hero to that day', () => {
 });
 
 test('the lake tab shows stats, depth bands, species and access', async () => {
-  // Don't depend on which lake the app opened with.
   el('lake-rail')
     .findAll((node) => node.tagName === 'BUTTON')
     .find((node) => node.textContent.includes('Murray'))
@@ -292,9 +284,8 @@ test('the research tab loads a sourced report for the lake', async () => {
   assert.match(body, /Pattern/);
   assert.match(body, /Depth play/);
   assert.match(body, /Baits & presentations/);
-  assert.match(body, /Read this before you go/);
+  assert.match(body, /Notes/);
   assert.match(body, /Species reference/);
-  // The lake-specific block is what stops the tab reading like a template.
   assert.match(body, /this month/);
   assert.match(body, /Confirmed at this lake:/);
 
@@ -315,4 +306,3 @@ test('switching lakes refetches and re-renders', async () => {
   const body = textOf('tab-body');
   assert.match(body, /Catch research/);
 });
-

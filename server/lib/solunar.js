@@ -1,15 +1,3 @@
-// Solunar bite forecasting.
-//
-// Model notes (deliberately simple and documented, not a black box):
-//   * Solunar "major" periods = moon overhead (transit) and underfoot.
-//   * "Minor" periods = moonrise and moonset.
-//   * A period that lands within ~90 min of sunrise/sunset gets a boost,
-//     because feeding activity already peaks at low light.
-//   * The lunar-day strength weight comes from |cos(elongation)|, which is
-//     1.0 at new and full moon and 0.0 at the quarters.
-//   * The 0-100 day rating blends those factors. It is a relative
-//     "how good does today look" index, not a promise of fish.
-
 import { toJulian, sunTimes, moonTimes, moonPhase, moonSign, nextPhase } from './astro.js';
 import {
   DEFAULT_TZ,
@@ -24,12 +12,10 @@ import {
 
 const MIN_MS = 60_000;
 
-/** Julian day -> Date (null-safe). */
 export function jdToDate(jd) {
   return jd == null ? null : new Date((jd - 2440587.5) * 86400000);
 }
 
-/** Tunable knobs, exported so the UI can explain the model. */
 export const TUNING = {
   majorHalfMinutes: 60,
   minorHalfMinutes: 30,
@@ -59,10 +45,6 @@ function overlapMinutes(aStart, aEnd, bStart, bEnd) {
   return Math.max(0, Math.round((end - start) / MIN_MS));
 }
 
-/**
- * Build the solunar period list for one local day.
- * Every returned instant is a Date; peaks outside [dayStart, dayEnd) are dropped.
- */
 export function buildPeriods({ moon, dayStart, dayEnd, primeRanges }) {
   const candidates = [
     { kind: 'major', cause: 'transit', label: 'Moon overhead', at: moon.transit },
@@ -83,9 +65,6 @@ export function buildPeriods({ moon, dayStart, dayEnd, primeRanges }) {
     const inPrime = primeHits.length > 0;
     const base = c.kind === 'major' ? 1 : 0.55;
 
-    // Where to actually be on the water: the slice of this period that also
-    // sits in low light if there is one, otherwise the 90-minute core
-    // (clamped to the period, which is only 60 minutes for minor periods).
     let bestOverlap = 0;
     let fishStart = new Date(Math.max(start.getTime(), peak.getTime() - 45 * MIN_MS));
     let fishEnd = new Date(Math.min(end.getTime(), peak.getTime() + 45 * MIN_MS));
@@ -141,14 +120,6 @@ export function ratingLabel(score) {
   return RATING_LABELS.find((r) => score >= r.min);
 }
 
-/**
- * 0-100 day rating.
- *   lunarDay : 40 pts, peaks at new/full moon (phaseStrength)
- *   major    : 35 pts, best when a moon-overhead / underfoot period lands in
- *              a low-light window; partial credit just for having one
- *   minor    : 15 pts, same idea for moonrise / moonset
- *   transit  : 10 pts, moon actually above the horizon at culmination
- */
 export function rateDay({ phase, periods, transitInDaylight }) {
   const majors = periods.filter((p) => p.kind === 'major');
   const minors = periods.filter((p) => p.kind === 'minor');
@@ -191,7 +162,6 @@ export function rateDay({ phase, periods, transitInDaylight }) {
   return { score, ...ratingLabel(score), reasons };
 }
 
-/** Build a reusable point-in-time bite-curve evaluator for one day. */
 export function biteCurveAt({ sun, periods, phase }) {
   const c = TUNING.curve;
   const lowLight = [sun.sunrise, sun.sunset]
@@ -208,7 +178,6 @@ export function biteCurveAt({ sun, periods, phase }) {
       value += amp * gauss((date - p.peak) / MIN_MS, spread);
     }
     for (const t of lowLight) {
-      // the low-light peak lands ~20 min before sunrise/sunset itself
       value +=
         c.lowLightAmplitude *
         gauss((date - (t.getTime() - 20 * MIN_MS)) / MIN_MS, c.lowLightSpreadMinutes);
@@ -217,7 +186,6 @@ export function biteCurveAt({ sun, periods, phase }) {
   };
 }
 
-/** 24-point hourly bite curve, in the lake's local hours. */
 export function hourlyCurve({ dayStart, sun, periods, phase, timeZone = DEFAULT_TZ }) {
   const at = biteCurveAt({ sun, periods, phase });
   const hours = [];
@@ -266,7 +234,6 @@ function serializePeriod(p, timeZone, dayStart) {
   };
 }
 
-/** Everything the UI needs for one calendar day at one lake. */
 export function dayForecast({ date, lat, lng, timeZone = DEFAULT_TZ, now = new Date() }) {
   const dayStart = zonedToUtc({ ...date, hour: 0, minute: 0, second: 0 }, timeZone);
   const dayEnd = zonedToUtc({ ...addLocalDays(date, 1), hour: 0, minute: 0, second: 0 }, timeZone);
@@ -393,11 +360,10 @@ export const MODEL_NOTES = [
   'Minor periods = moonrise and moonset.',
   'Periods that land within 90 minutes of sunrise or sunset are boosted.',
   'Lunar-day strength peaks at new and full moon and bottoms out at the quarters.',
-  'Ratings are relative — a 78 means "better than most days", not a guarantee.',
-  'Positions come from a low-precision solar/lunar theory: rise/set good to about 1–2 minutes, illumination to about 0.1%.',
+  'Ratings are relative, not a guarantee.',
+  'Rise and set times are approximate; illumination is accurate to about 0.1%.',
 ];
 
-/** Multi-day forecast for one lake (or any lat/lng). */
 export function forecast({
   lat,
   lng,

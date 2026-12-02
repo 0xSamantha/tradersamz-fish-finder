@@ -1,9 +1,3 @@
-// Catch research: joins the lake facts, the species reference, published
-// stocking dates and the (small, fully sourced) catch log into one answer.
-//
-// Everything here is offline and deterministic. There is no scraping at
-// request time, so the server works with no network access.
-
 import { readFileSync } from 'node:fs';
 
 const load = (file) => JSON.parse(readFileSync(new URL(`../data/${file}`, import.meta.url), 'utf8'));
@@ -23,8 +17,6 @@ export const MONTHS = [
   'July', 'August', 'September', 'October', 'November', 'December',
 ];
 
-// Typical surface temperature for a low-elevation San Diego County reservoir,
-// in degrees F. Modeled from regional climate normals, not measured.
 const BASE_SURFACE_F = [52, 54, 58, 63, 68, 73, 77, 79, 76, 69, 60, 53];
 
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
@@ -49,7 +41,6 @@ export function getSpecies(idOrName) {
   );
 }
 
-/** Fish list for a lake, with unverified reports clearly separated. */
 export function lakeSpecies(lake) {
   return {
     verified: lake.species.map((name) => ({ name, species: getSpecies(name) })),
@@ -58,10 +49,6 @@ export function lakeSpecies(lake) {
   };
 }
 
-/**
- * Surface temperature estimate for a month (1-12).
- * Colder at altitude: about 1 F per 400 ft above 500 ft.
- */
 export function surfaceTempEstimate(lake, month) {
   const m = clamp(Math.round(month), 1, 12);
   const elevation = lake?.stats?.elevationFt ?? lake?.stats?.elevationFtApprox ?? 500;
@@ -69,7 +56,6 @@ export function surfaceTempEstimate(lake, month) {
   return Math.round(BASE_SURFACE_F[m - 1] + altitudeAdj);
 }
 
-/** How well a species' published temperature window matches the water. */
 export function speciesStatus(species, waterF) {
   const [optLo, optHi] = species.optimalWaterF;
   const [actLo, actHi] = species.activeWaterF;
@@ -86,13 +72,10 @@ export function speciesStatus(species, waterF) {
   return { key: 'shoulder', label: 'Shoulder season', detail: `${waterF} F is on the ${side} of the optimum (${optLo}-${optHi} F)` };
 }
 
-/** Depth bands, scaled to the published max depth when there is one. */
 export function depthProfile(lake) {
   const max = lake?.stats?.maxDepthFt ?? null;
   const acres = lake?.stats?.surfaceAcres ?? null;
   const capacity = lake?.stats?.capacityAcreFeet ?? null;
-  // Derived, not published: volume over surface area gives an honest average
-  // depth, which says more about a lake's shape than the max does.
   const meanDepthFt = acres && capacity ? Math.round(capacity / acres) : null;
   const generic = [
     { range: '0-10 ft', fromFt: null, toFt: null, label: 'Shallow', note: 'Spawn flats, tules, rock, shade lines; first light and last light.' },
@@ -138,8 +121,6 @@ export function depthProfile(lake) {
   };
 }
 
-// Stocking seasons that are actually published. Lakes outside this map are
-// left blank on purpose rather than guessed.
 const STOCKING_SEASONS = {
   jennings: [
     { speciesId: 'rainbow-trout', months: [11, 12, 1, 2, 3, 4], pounds: 19000, label: 'Trout, November to early April' },
@@ -158,7 +139,6 @@ export function stockingSeasons(lakeId) {
   return STOCKING_SEASONS[lakeId] ?? [];
 }
 
-/** Stocking events for a lake, optionally narrowed to one month or a date range. */
 export function stockingEvents({ lakeId = null, month = null, from = null, to = null } = {}) {
   return STOCKING_EVENTS.filter((e) => {
     if (lakeId && e.lakeId !== lakeId) return false;
@@ -181,7 +161,6 @@ export function catchesFor({ lakeId = null, speciesId = null, month = null } = {
   });
 }
 
-/** Compact lake payload for list views. */
 export function lakeSummary(lake) {
   return {
     id: lake.id,
@@ -202,11 +181,6 @@ export function lakeSummary(lake) {
   };
 }
 
-/**
- * Is this species actually recorded at this lake? The species reference is
- * written for the county as a whole, so the research view has to say which
- * part of it is local and which part is generic.
- */
 export function speciesConfirmation(lake, speciesId) {
   if (!lake || !speciesId) return 'unlisted';
   if ((lake.species ?? []).some((name) => getSpecies(name)?.id === speciesId)) return 'verified';
@@ -220,7 +194,6 @@ const CONFIRMATION_COPY = {
   unlisted: 'Not recorded at this lake by the operator. This is general Southern California guidance, not a local pattern.',
 };
 
-/** ["Fri","Sat","Sun","Mon"] -> "Fri, Sat, Sun and Mon" */
 export function formatDays(days) {
   const list = days ?? [];
   if (list.length <= 1) return list.join('');
@@ -235,10 +208,6 @@ export function listSpecies() {
   return SPECIES.map((s) => ({ id: s.id, name: s.name, aliases: s.aliases }));
 }
 
-/**
- * The catch-research answer for one lake (and optionally one species) in one
- * month. Pure function so the API and the CLI share exactly the same output.
- */
 export function buildReport({ lakeId, speciesId = null, month = null } = {}) {
   const lake = getLake(lakeId);
   if (!lake) throw new Error(`Unknown lake: ${lakeId}`);
@@ -247,8 +216,6 @@ export function buildReport({ lakeId, speciesId = null, month = null } = {}) {
   const requested = speciesId ? getSpecies(speciesId) : null;
   if (speciesId && !requested) throw new Error(`Unknown species: ${speciesId}`);
 
-  // Loveland and Wohlford publish no operator-confirmed fish list, so fall back
-  // to the angler-reported list rather than returning an empty report.
   const species = requested ?? getSpecies(lake.species[0] ?? lake.speciesUnverified?.[0]) ?? null;
   const waterF = surfaceTempEstimate(lake, m);
   const status = species ? speciesStatus(species, waterF) : null;
@@ -341,7 +308,6 @@ export function buildReport({ lakeId, speciesId = null, month = null } = {}) {
   };
 }
 
-/** Loose full-text search over lakes, species and baits. */
 export function search(query) {
   const q = slug(query);
   if (!q) return { lakes: [], species: [] };
