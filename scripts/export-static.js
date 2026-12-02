@@ -1,4 +1,5 @@
-import { cp, mkdir, rm, writeFile } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
+import { cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -43,6 +44,19 @@ async function main() {
   ]) {
     await cp(join(WEB, file), join(SITE, file));
   }
+
+  const [html, css, js] = await Promise.all([
+    readFile(join(WEB, 'index.html'), 'utf8'),
+    readFile(join(WEB, 'styles.css')),
+    readFile(join(WEB, 'app.js')),
+  ]);
+  const version = createHash('sha256').update(css).update(js).digest('hex').slice(0, 8);
+  await writeFile(
+    join(SITE, 'index.html'),
+    html
+      .replace('./styles.css', `./styles.css?v=${version}`)
+      .replace('./app.js', `./app.js?v=${version}`),
+  );
 
   const server = createServer();
   await new Promise((resolve, reject) => {
