@@ -48,6 +48,8 @@ html,
 body {
   margin: 0;
   padding: 0;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
 }
 
 body {
@@ -401,13 +403,17 @@ button {
   background: var(--panel-3);
 }
 
-.score-ring {
-  flex: 0 0 auto;
+.hero-score-ring {
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
-  gap: 2px;
+  gap: 4px;
+}
+
+.score-ring {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
   width: 100px;
   height: 100px;
   border-radius: 50%;
@@ -426,8 +432,8 @@ button {
   letter-spacing: -0.03em;
 }
 
-.score-ring small {
-  font-size: 8px;
+.score-ring-label {
+  font-size: 8.5px;
   line-height: 1;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -1108,7 +1114,7 @@ button {
     gap: 4px 14px;
   }
 
-  .score-ring {
+  .hero-score-ring {
     grid-row: 1 / span 2;
   }
 

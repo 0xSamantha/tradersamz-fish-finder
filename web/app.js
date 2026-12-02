@@ -306,16 +306,20 @@ function renderHero() {
       { class: 'hero-score' },
       h(
         'div',
-        {
-          class: 'score-ring',
-          style: {
-            '--pct': day.rating.score,
-            '--ring-color': TONE_COLOR[day.rating.tone] ?? 'var(--accent)',
+        { class: 'hero-score-ring' },
+        h(
+          'div',
+          {
+            class: 'score-ring',
+            style: {
+              '--pct': day.rating.score,
+              '--ring-color': TONE_COLOR[day.rating.tone] ?? 'var(--accent)',
+            },
+            title: `${day.rating.score}/100 — ${day.rating.reasons.join('; ')}`,
           },
-          title: `${day.rating.score}/100 — ${day.rating.reasons.join('; ')}`,
-        },
-        h('span', { text: String(day.rating.score) }),
-        h('small', { text: 'bite index' }),
+          h('span', { text: String(day.rating.score) }),
+        ),
+        h('small', { class: 'score-ring-label', text: 'bite index' }),
       ),
       h('div', { class: 'hero-score-label', text: `${day.rating.label} · ${day.weekday}` }),
       day.lake
