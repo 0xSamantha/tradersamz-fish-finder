@@ -1,0 +1,134 @@
+{
+  "version": "lure-rules-v1",
+  "conditionRules": [
+    {
+      "id": "clear-bright",
+      "when": { "clarity": ["clear"], "light": ["bright"] },
+      "suggestions": [
+        { "kind": "color", "value": "Natural colors (green pumpkin, silver, shad)", "why": "Clear water and bright sun make fish wary of unnatural colors." },
+        { "kind": "profile", "value": "Smaller profile", "why": "Clear water lets fish inspect the bait closely." },
+        { "kind": "retrieve", "value": "Slower and deeper", "why": "Bright light pushes fish to cover and deeper water." }
+      ]
+    },
+    {
+      "id": "stained",
+      "when": { "clarity": ["stained"] },
+      "suggestions": [
+        { "kind": "color", "value": "Chartreuse or white accents", "why": "Stained water hides subtle colors, so high-contrast accents help." },
+        { "kind": "retrieve", "value": "More vibration", "why": "Fish find baits by lateral line in discolored water." }
+      ]
+    },
+    {
+      "id": "muddy",
+      "when": { "clarity": ["muddy"] },
+      "suggestions": [
+        { "kind": "color", "value": "Black/blue or bright solids", "why": "Muddy water favors strong silhouettes." },
+        { "kind": "retrieve", "value": "Rattles or thumping blades", "why": "Sound carries farther than sight in muddy water." }
+      ]
+    },
+    {
+      "id": "low-light",
+      "when": { "light": ["low"] },
+      "suggestions": [
+        { "kind": "color", "value": "Dark silhouettes", "why": "Fish see dark shapes against the surface at low light." },
+        { "kind": "lure", "value": "Topwater in warm water", "why": "Low light is prime time for surface presentations when water is warm." }
+      ]
+    },
+    {
+      "id": "cold",
+      "when": { "waterTempF": { "max": 55 } },
+      "suggestions": [
+        { "kind": "retrieve", "value": "Slow presentations", "why": "Cold fish are sluggish and will not chase fast baits." },
+        { "kind": "lure", "value": "Jigs, jerkbaits with long pauses, live bait", "why": "Slow, subtle offerings work best in cold water." }
+      ]
+    }
+  ],
+  "species": {
+    "largemouth-bass": {
+      "lures": ["Soft plastics", "Jigs", "Spinnerbaits", "Topwater"],
+      "naturalBaits": ["Shiners"],
+      "depth": "Shallow cover early and late; points and deeper edges midday",
+      "retrieve": "Match the season: slow in cold water, steady in warm",
+      "bestWindow": "Dawn and dusk in warm months, midday warming in winter",
+      "season": {
+        "spawn": { "months": [2, 3, 4, 5], "lures": ["Sight-fishing plastics", "Jigs"], "retrieve": "Slow and deliberate on beds" },
+        "summer": { "months": [6, 7, 8, 9], "lures": ["Topwater", "Swimbaits", "Drop shot"], "retrieve": "Fast at dawn, slow deep midday" },
+        "winter": { "months": [12, 1], "lures": ["Jigs", "Jerkbaits"], "retrieve": "Long pauses" }
+      }
+    },
+    "smallmouth-bass": {
+      "lures": ["Tubes", "Ned rigs", "Small crankbaits"],
+      "naturalBaits": ["Live worms", "Crayfish"],
+      "depth": "Rocky points and ledges, 10-25 ft",
+      "retrieve": "Slow finesse in cold or pressured water",
+      "bestWindow": "Morning and evening"
+    },
+    "rainbow-trout": {
+      "lures": ["Inline spinners", "Small spoons"],
+      "naturalBaits": ["Worms", "Prepared dough bait"],
+      "depth": "Release point and first shelf after a plant; deep thermocline in summer",
+      "retrieve": "Slow near the bottom for dough bait; steady for spinners",
+      "bestWindow": "Morning and evening",
+      "season": {
+        "spring": { "months": [3, 4, 5], "lures": ["Inline spinners"], "retrieve": "Slow and steady" },
+        "winter": { "months": [11, 12, 1, 2], "lures": ["Small spoons"], "retrieve": "Slow near the bottom" }
+      }
+    },
+    "channel-catfish": {
+      "lures": ["Cut bait rigs", "Dip baits"],
+      "naturalBaits": ["Cut bait", "Chicken liver", "Stink bait"],
+      "depth": "Flats and inlets at night; cover during the day",
+      "retrieve": "Still-fishing on the bottom",
+      "bestWindow": "Evening into night"
+    },
+    "blue-catfish": {
+      "lures": ["Cut bait rigs"],
+      "naturalBaits": ["Fresh cut bait", "Live bluegill where legal"],
+      "depth": "Main-lake channels and humps",
+      "retrieve": "Still-fishing on the bottom",
+      "bestWindow": "Evening into night"
+    },
+    "black-crappie": {
+      "lures": ["Small jigs", "Crappie tubes"],
+      "naturalBaits": ["Minnows"],
+      "depth": "Brush, tules and suspended schools",
+      "retrieve": "Slow under a float or steady jigging",
+      "bestWindow": "Dawn and dusk"
+    },
+    "bluegill": {
+      "lures": ["Tiny jigs", "Small poppers"],
+      "naturalBaits": ["Worms", "Crickets", "Mealworms"],
+      "depth": "Beds and shade lines",
+      "retrieve": "Slow under a bobber",
+      "bestWindow": "Late morning to evening"
+    },
+    "walleye": {
+      "lures": ["Jig and minnow", "Crankbaits"],
+      "naturalBaits": ["Nightcrawlers", "Minnows"],
+      "depth": "Low light shallows and deep daytime edges",
+      "retrieve": "Slow jigging; crankbaits along edges",
+      "bestWindow": "Low light and night"
+    },
+    "common-carp": {
+      "lures": ["Hair rigs"],
+      "naturalBaits": ["Sweet corn", "Dough ball", "Boilies"],
+      "depth": "Warm shallow flats and inlets",
+      "retrieve": "Still-fishing on the bottom",
+      "bestWindow": "Morning and late afternoon"
+    },
+    "redear-sunfish": {
+      "lures": ["Small jigs"],
+      "naturalBaits": ["Nightcrawlers", "Red worms", "Crayfish tails"],
+      "depth": "Shell beds and brush, 2-20 ft",
+      "retrieve": "Slow on the bottom",
+      "bestWindow": "Morning to afternoon"
+    },
+    "sturgeon": {
+      "lures": ["Heavy bottom rigs"],
+      "naturalBaits": ["Shrimp", "Clams"],
+      "depth": "Deep channels and flats",
+      "retrieve": "Still-fishing on the bottom",
+      "bestWindow": "Low light and night"
+    }
+  }
+}

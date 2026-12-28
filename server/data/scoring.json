@@ -1,0 +1,21 @@
+{
+  "modelVersion": "bite-v1",
+  "notes": [
+    "Starting weights are guesses, not validated science.",
+    "When a factor has no data it is dropped and the remaining weights are renormalized.",
+    "Solunar theory gets a low weight because its evidence is limited."
+  ],
+  "weights": {
+    "waterTemp": 25,
+    "timeOfDay": 20,
+    "recentReports": 20,
+    "weather": 15,
+    "season": 15,
+    "moon": 5
+  },
+  "reportHalfLifeDays": 2,
+  "confidence": {
+    "highMinCoverage": 0.8,
+    "mediumMinCoverage": 0.5
+  }
+}

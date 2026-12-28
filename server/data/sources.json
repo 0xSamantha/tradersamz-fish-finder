@@ -1,0 +1,95 @@
+{
+  "schemaVersion": 1,
+  "updatedAt": null,
+  "checks": {
+    "open_meteo": "Attribution required; free tier is non-commercial only. Confirm commercial use before production.",
+    "usgs_waterdata": "Use api.waterdata.usgs.gov OGC API, not waterservices.usgs.gov (shuts down 2027-02-22).",
+    "noaa_coops": "Coastal tide stations only; unsupported waters are skipped.",
+    "inat": "Presence only, not catch success. Record licenses vary by observation.",
+    "cdfw": "Review terms and robots.txt before automating. Left disabled pending review.",
+    "reddit": "New public API requests closed 2026-10-31; only enable with existing approved access.",
+    "fishbrain": "No public API and terms ban scraping. Link out or manual import only.",
+    "lake_operators": "Operator pages are linked, not scraped. Review terms before enabling."
+  },
+  "sources": [
+    {
+      "id": "open_meteo",
+      "name": "Open-Meteo",
+      "url": "https://open-meteo.com/",
+      "method": "api",
+      "termsStatus": "non_commercial_free_attribution",
+      "refreshInterval": "hourly",
+      "enabled": true,
+      "attribution": "Weather data by Open-Meteo.com",
+      "lastSuccess": null,
+      "lastError": null
+    },
+    {
+      "id": "usgs_waterdata",
+      "name": "USGS Water Data APIs",
+      "url": "https://api.waterdata.usgs.gov/ogcapi/",
+      "method": "api",
+      "termsStatus": "public_domain",
+      "refreshInterval": "hourly",
+      "enabled": true,
+      "lastSuccess": null,
+      "lastError": null
+    },
+    {
+      "id": "noaa_coops",
+      "name": "NOAA CO-OPS",
+      "url": "https://api.tidesandcurrents.noaa.gov/api/prod/",
+      "method": "api",
+      "termsStatus": "public_domain",
+      "refreshInterval": "hourly",
+      "enabled": true,
+      "coastalOnly": true,
+      "lastSuccess": null,
+      "lastError": null
+    },
+    {
+      "id": "inat",
+      "name": "iNaturalist",
+      "url": "https://api.inaturalist.org/v1/",
+      "method": "api",
+      "termsStatus": "record_license_check",
+      "refreshInterval": "daily",
+      "enabled": true,
+      "lastSuccess": null,
+      "lastError": null
+    },
+    {
+      "id": "cdfw",
+      "name": "California Department of Fish and Wildlife",
+      "url": "https://wildlife.ca.gov/Fishing",
+      "method": "page",
+      "termsStatus": "review_required",
+      "refreshInterval": "daily",
+      "enabled": false,
+      "lastSuccess": null,
+      "lastError": null
+    },
+    {
+      "id": "reddit",
+      "name": "Reddit",
+      "url": "https://www.reddit.com/dev/api/",
+      "method": "api",
+      "termsStatus": "approval_required",
+      "refreshInterval": "daily",
+      "enabled": false,
+      "lastSuccess": null,
+      "lastError": null
+    },
+    {
+      "id": "fishbrain",
+      "name": "Fishbrain",
+      "url": "https://fishbrain.com/",
+      "method": "manual",
+      "termsStatus": "no_automation",
+      "refreshInterval": "manual",
+      "enabled": false,
+      "lastSuccess": null,
+      "lastError": null
+    }
+  ]
+}

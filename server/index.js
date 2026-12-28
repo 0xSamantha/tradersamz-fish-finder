@@ -5,6 +5,19 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 import { forecastForLake } from './lib/lakeForecast.js';
 import { DEFAULT_TZ } from './lib/tz.js';
+import { featureFlags } from './lib/flags.js';
+import { defaultStore } from './lib/store.js';
+import { sourceRegistry, waterBodies } from './lib/registry.js';
+import {
+  addReports,
+  extractReportFields,
+  normalizeReport,
+  queueReview,
+  reportsFor,
+} from './lib/reports.js';
+import { refreshResearch, startScheduler } from './lib/refresh.js';
+import { buildForecastV2 } from './lib/forecastV2.js';
+import { addCatchEntry, listCatchLog, tuningReport } from './lib/catchLog.js';
 import {
   buildReport,
   catchesFor,
@@ -91,9 +104,51 @@ function lakeDetail(lake) {
   };
 }
 
-function handleApi(req, res, url) {
+function BodyError(message, status = 400) {
+  const err = new HttpError(status, message);
+  return err;
+}
+
+async function readJsonBody(req) {
+  const chunks = [];
+  let size = 0;
+  for await (const chunk of req) {
+    size += chunk.length;
+    if (size > 100_000) throw new BodyError('Request body too large');
+    chunks.push(chunk);
+  }
+  if (!chunks.length) return {};
+  try {
+    return JSON.parse(Buffer.concat(chunks).toString('utf8'));
+  } catch {
+    throw new BodyError('Request body must be valid JSON');
+  }
+}
+
+function adminCheck(req, env) {
+  const token = env.FISH_FINDER_ADMIN_TOKEN;
+  if (!token) {
+    return { ok: false, status: 403, error: 'Admin actions need FISH_FINDER_ADMIN_TOKEN configured on the server.' };
+  }
+  const header = req.headers.authorization ?? '';
+  if (header !== `Bearer ${token}`) return { ok: false, status: 401, error: 'Unauthorized' };
+  return { ok: true };
+}
+
+function requireAdmin(req, env) {
+  const result = adminCheck(req, env);
+  if (!result.ok) throw new HttpError(result.status, result.error);
+}
+
+function requireFlag(flags, name) {
+  if (!flags[name]) throw new HttpError(404, `Feature ${name} is disabled. Enable it with FISH_FINDER_FLAGS=${name}.`);
+}
+
+async function handleApi(req, res, url, context) {
   const { pathname } = url;
   const params = url.searchParams;
+  const { store, env } = context;
+  const flags = featureFlags(env);
 
   if (pathname === '/api/health') {
     return sendJson(res, 200, {
@@ -103,6 +158,7 @@ function handleApi(req, res, url) {
       node: process.version,
       uptimeSeconds: Math.round(process.uptime()),
       timeZone: DEFAULT_TZ,
+      features: flags,
     });
   }
 
@@ -200,9 +256,154 @@ function handleApi(req, res, url) {
     return sendJson(res, 200, { count: events.length, events });
   }
 
+  if (pathname === '/api/forecast/v2') {
+    requireFlag(flags, 'forecast_v2');
+    const lakeId = params.get('lake');
+    if (!lakeId) throw new HttpError(400, 'Provide ?lake=<id>');
+    const lake = getLake(lakeId);
+    if (!lake) throw new HttpError(404, `Unknown lake: ${lakeId}`);
+    const speciesId = params.get('species');
+    if (speciesId && !getSpecies(speciesId)) throw new HttpError(404, `Unknown species: ${speciesId}`);
+    const days = num(params.get('days'), 1);
+    const snapshot = await store.read();
+    const body = buildForecastV2({
+      lake,
+      speciesId,
+      store: snapshot,
+      days,
+      startDate: params.get('date'),
+      timeZone: params.get('tz') ?? DEFAULT_TZ,
+    });
+    return sendJson(res, 200, body);
+  }
+
+  if (pathname === '/api/sources') {
+    requireFlag(flags, 'refresh_research');
+    const snapshot = await store.read();
+    const statuses = snapshot.sourceStatus ?? {};
+    const sources = sourceRegistry(LAKES).map((source) => ({ ...source, ...(statuses[source.id] ?? {}) }));
+    return sendJson(res, 200, {
+      count: sources.length,
+      sources,
+      waterBodies: waterBodies(LAKES),
+      lastRun: snapshot.refreshRuns?.[0] ?? null,
+    });
+  }
+
+  if (pathname === '/api/reports') {
+    requireFlag(flags, 'report_import');
+    const lakeId = params.get('lake');
+    if (lakeId && !getLake(lakeId)) throw new HttpError(404, `Unknown lake: ${lakeId}`);
+    const speciesId = params.get('species');
+    if (speciesId && !getSpecies(speciesId)) throw new HttpError(404, `Unknown species: ${speciesId}`);
+    const snapshot = await store.read();
+    const reports = reportsFor({
+      store: snapshot,
+      lakeId,
+      speciesId,
+      since: params.get('since') ?? null,
+    });
+    return sendJson(res, 200, { count: reports.length, reports });
+  }
+
+  if (pathname === '/api/catch-log') {
+    requireFlag(flags, 'catch_log');
+    const snapshot = await store.read();
+    return sendJson(res, 200, {
+      count: (snapshot.catchLog ?? []).length,
+      entries: listCatchLog(snapshot),
+      tuning: tuningReport(snapshot),
+    });
+  }
+
+  if (pathname === '/api/tuning') {
+    requireFlag(flags, 'catch_log');
+    const snapshot = await store.read();
+    return sendJson(res, 200, tuningReport(snapshot));
+  }
+
   if (pathname === '/api/search') {
     const q = params.get('q') ?? '';
     return sendJson(res, 200, { query: q, ...search(q) });
+  }
+
+  throw new HttpError(404, `No API route for ${pathname}`);
+}
+
+const WRITE_PATHS = new Set(['/api/refresh', '/api/reports', '/api/reports/preview', '/api/catch-log']);
+
+async function handlePost(req, res, url, context) {
+  const { pathname } = url;
+  const { store, env } = context;
+  const flags = featureFlags(env);
+
+  if (pathname === '/api/refresh') {
+    requireFlag(flags, 'refresh_research');
+    requireAdmin(req, env);
+    const body = await readJsonBody(req);
+    const lakeId = body.lake ?? 'all';
+    if (lakeId !== 'all' && !getLake(lakeId)) throw new HttpError(404, `Unknown lake: ${lakeId}`);
+    const result = await refreshResearch({
+      store,
+      lakeId,
+      since: body.since ?? 14,
+      dryRun: Boolean(body.dryRun),
+      fetchImpl: context.fetchImpl,
+      retryDelayMs: context.retryDelayMs ?? 0,
+    });
+    if (result.skipped) throw new HttpError(409, result.reason);
+    return sendJson(res, 200, result);
+  }
+
+  if (pathname === '/api/reports/preview') {
+    requireFlag(flags, 'report_import');
+    requireAdmin(req, env);
+    const body = await readJsonBody(req);
+    if (!body.text && !body.url) throw new HttpError(400, 'Provide text or url');
+    return sendJson(res, 200, extractReportFields({ text: body.text ?? '', url: body.url ?? null }));
+  }
+
+  if (pathname === '/api/reports') {
+    requireFlag(flags, 'report_import');
+    requireAdmin(req, env);
+    const body = await readJsonBody(req);
+    if (!body.text && !body.url && !body.fields) throw new HttpError(400, 'Provide text, url or fields');
+    if (body.confirm !== true) throw new HttpError(400, 'Review the extracted fields first, then resend with confirm: true');
+    const extracted = extractReportFields({ text: body.text ?? '', url: body.url ?? null });
+    const candidate = normalizeReport({ ...extracted.fields, ...(body.fields ?? {}) });
+    if (!candidate.url || !/^https?:\/\//.test(candidate.url)) {
+      throw new HttpError(400, 'A report needs an http(s) source URL.');
+    }
+    if (!candidate.caughtDate && !candidate.publishedDate) {
+      throw new HttpError(400, 'A report needs a caught or published date.');
+    }
+    const lake = candidate.waterBodyId ? getLake(candidate.waterBodyId) : null;
+    const uncertainLake = !lake;
+    if (uncertainLake) {
+      const queued = await store.mutate((current) =>
+        queueReview(current, { kind: 'report', fields: candidate, review: extracted.review }),
+      );
+      return sendJson(res, 202, { queued: true, review: queued, fields: candidate });
+    }
+    if (candidate.speciesId && !getSpecies(candidate.speciesId)) {
+      throw new HttpError(400, `Unknown species: ${candidate.speciesId}`);
+    }
+    candidate.waterBodyId = lake.id;
+    const result = await store.mutate((current) => addReports(current, [candidate]));
+    if (result.added.length) {
+      return sendJson(res, 201, { saved: true, report: result.added[0] });
+    }
+    return sendJson(res, 200, { saved: false, duplicate: true, report: result.duplicates[0] ?? candidate });
+  }
+
+  if (pathname === '/api/catch-log') {
+    requireFlag(flags, 'catch_log');
+    const body = await readJsonBody(req);
+    const saved = await store.mutate((current) => {
+      const entry = addCatchEntry(current, body);
+      return { entry, tuning: tuningReport(current) };
+    });
+    return sendJson(res, 201, saved);
   }
 
   throw new HttpError(404, `No API route for ${pathname}`);
@@ -238,7 +439,13 @@ async function serveStatic(req, res, pathname) {
   res.end(req.method === 'HEAD' ? undefined : body);
 }
 
-export function createServer() {
+export function createServer(options = {}) {
+  const context = {
+    store: options.store ?? defaultStore,
+    env: options.env ?? process.env,
+    fetchImpl: options.fetchImpl,
+    retryDelayMs: options.retryDelayMs,
+  };
   return createHttpServer(async (req, res) => {
     const url = new URL(req.url ?? '/', `http://${req.headers.host ?? 'localhost'}`);
     let pathname;
@@ -248,13 +455,16 @@ export function createServer() {
       return sendJson(res, 400, { error: 'Malformed URL' });
     }
 
-    if (req.method !== 'GET' && req.method !== 'HEAD') {
-      res.setHeader('Allow', 'GET, HEAD');
-      return sendJson(res, 405, { error: `${req.method} not allowed` });
-    }
-
     try {
-      if (pathname.startsWith('/api/')) return handleApi(req, res, url);
+      if (req.method === 'POST' && WRITE_PATHS.has(pathname)) {
+        return await handlePost(req, res, url, context);
+      }
+      if (req.method !== 'GET' && req.method !== 'HEAD') {
+        res.setHeader('Allow', 'GET, HEAD');
+        return sendJson(res, 405, { error: `${req.method} not allowed` });
+      }
+
+      if (pathname.startsWith('/api/')) return await handleApi(req, res, url, context);
       return await serveStatic(req, res, pathname);
     } catch (err) {
       const status = err instanceof HttpError ? err.status : 500;
@@ -266,6 +476,7 @@ export function createServer() {
 
 export function start({ port = Number(process.env.PORT ?? 3000), host = process.env.HOST ?? '127.0.0.1' } = {}) {
   const server = createServer();
+  const scheduler = startScheduler();
 
   server.on('error', (err) => {
     if (err.code === 'EADDRINUSE') {
@@ -277,6 +488,7 @@ export function start({ port = Number(process.env.PORT ?? 3000), host = process.
     process.exitCode = 1;
   });
 
+  server.on('close', () => scheduler?.stop?.());
   server.listen(port, host, () => {
     const addr = server.address();
     const shown = typeof addr === 'object' && addr ? `${addr.address}:${addr.port}` : String(port);

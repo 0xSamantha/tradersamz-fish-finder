@@ -150,6 +150,77 @@ from a county-wide reference, so `buildReport` adds `species.confirmation` (`ver
 `unlisted`) and a `lakeSpecific` block. When a species is not recorded at that lake, the advice is
 called general in the caveats instead of pretending to be local.
 
+## Additive research and bite planner (feature-flagged)
+
+Everything below is off by default so existing behavior is unchanged. Turn features on with
+`FISH_FINDER_FLAGS` (comma-separated, or `all`):
+
+```bash
+FISH_FINDER_FLAGS=forecast_v2,refresh_research,report_import,catch_log npm start
+```
+
+| Flag | What it enables |
+| --- | --- |
+| `forecast_v2` | New **Bite planner** tab and `GET /api/forecast/v2` |
+| `refresh_research` | `GET /api/sources`, `POST /api/refresh`, CLI/scheduler, Refresh research button |
+| `report_import` | `GET/POST /api/reports`, `POST /api/reports/preview`, Add report form |
+| `catch_log` | `GET/POST /api/catch-log`, `GET /api/tuning` |
+
+Admin actions (`POST /api/refresh`, report preview and save) require an `Authorization: Bearer`
+token matching `FISH_FINDER_ADMIN_TOKEN`. If the variable is not set, those routes return `403` with
+a setup message. Set `FISH_FINDER_SCHEDULE=1` to run the built-in scheduler (conditions hourly, reports
+daily) while the server is running.
+
+### Data layer and sources
+
+- `server/data/store.json` is the additive local JSON store (`reports`, `conditions`, `forecasts`,
+  `catchLog`, `reviewQueue`, `refreshRuns`, `sourceStatus`, `cache`) with atomic writes. No database
+  dependency was added. Existing `lakes.json`, `species.json`, `catches.json` and `stocking.json` are
+  unchanged and seed the unified report list.
+- `server/data/sources.json` is the source registry (name, URL, method, terms status, refresh interval,
+  enabled, last success/error). Reddit and Fishbrain stay disabled; California fish and wildlife and
+  operator pages are marked `review_required` until their terms/robots are reviewed.
+- Adapters live in `server/lib/adapters/`: Open-Meteo weather (attribution required, free tier is
+  non-commercial only), USGS Water Data OGC API (`api.waterdata.usgs.gov`, not the retiring
+  `waterservices.usgs.gov`), NOAA CO-OPS tides for coastal stations, and iNaturalist sightings (presence
+  only, record license preserved). Unsupported waters are skipped, not guessed. Our eight lakes have no
+  configured USGS gauge or tide station yet, so those adapters skip them safely.
+- `refresh_research` deduplicates conditions and reports on URL/content hash, caches responses, retries
+  rate limits and server errors with backoff, prevents overlapping runs, and keeps old data with a stale
+  marker when a source fails.
+
+### Command line and API additions
+
+```bash
+npm run refresh-research -- --lake <id|all> --since 14d --dry-run
+npm run refresh-research -- --lake santee --since 14d --json
+```
+
+| Endpoint | What it returns |
+| --- | --- |
+| `GET /api/forecast/v2?lake=<id>&species=<id>&date=&days=` | Hourly 0-100 bite scores, factor breakdown, confidence, lure/color/bait/depth/retrieve advice, best-times chart and 12-month season grid, regulations, sourced reports |
+| `POST /api/refresh` | Runs `refresh_research` (`lake`, `since`, `dryRun`); admin token required |
+| `GET /api/sources` | Source registry, water bodies, last run and per-source last success/error/stale |
+| `GET /api/reports?lake=&species=&since=` | Unified catch, stocking and imported reports (source, link, date) |
+| `POST /api/reports/preview` | Deterministic field extraction from pasted URL/text (unknown fields stay `null`) |
+| `POST /api/reports` | Saves after `confirm: true`; duplicates are rejected; uncertain lake matches go to `reviewQueue` |
+| `GET/POST /api/catch-log` | Private-spot catch log (spots redacted by default) and tuning summary |
+| `GET /api/tuning` | Catch vs blank-trip comparison for tuning the weights |
+
+### Scoring, lures and chart
+
+- `server/data/scoring.json` holds the transparent starting weights: water temperature 25, time of day
+  20, recent local reports 20, pressure/wind/cloud 15, season/spawn 15, moon/solunar 5. Missing factors
+  are dropped and the remaining weights are renormalized; estimated water temperature is labelled and
+  lowers confidence. Scores are deterministic and returned with an `inputHash` plus `modelVersion`
+  (`bite-v1`).
+- `server/data/lureRules.json` is the editable rules file keyed by species, season, water temperature,
+  clarity and light. Recent local reports boost options with a reason, and local lake rules (for example
+  Loveland's live-bait ban) filter prohibited baits.
+- The Bite planner renders the species × 24-hour heatmap, a 12-month seasonal toggle, sunrise/sunset
+  markers and current hour, tap-for-factor-breakdown, a colorblind-safe sequential scale with numeric
+  labels, and the same data as an accessible table. Missing cells stay blank.
+
 ## Data provenance rules
 
 These are enforced by tests, not just by good intentions:
@@ -180,18 +251,34 @@ server/lib/astro.js     Sun/moon positions, rise/set, phases, signs, next phase
 server/lib/solunar.js   Periods, day rating, hourly curve, multi-day forecast
 server/lib/lakeForecast.js  Per-lake adjustment: water temp, stocking, gate days
 server/lib/research.js  Lake/species/catch/stocking joins + depth bands + reports
+server/lib/flags.js     Feature flags (off by default)
+server/lib/store.js     Atomic JSON store + schema
+server/lib/registry.js  Source registry, water bodies, scoring/lure config loaders
+server/lib/adapters/    Open-Meteo, USGS, NOAA CO-OPS, iNaturalist fixtures-tested adapters
+server/lib/reports.js   Unified report store, normalization, dedupe, manual extraction
+server/lib/refresh.js   refresh_research job, cache, retries, overlap guard, scheduler
+server/lib/scoring.js   Transparent bite score model (bite-v1)
+server/lib/lureEngine.js  Rules-driven lure/color/bait/depth/retrieve engine
+server/lib/forecastV2.js  Bite planner response: scores, chart, regulations, reports
+server/lib/catchLog.js  Catch log with private spots + tuning comparison
+server/lib/regulations.js  Season/size/bait rules + official agency link
 server/data/lakes.json      the eight lakes, sourced
 server/data/species.json    general species reference (temp windows, baits, depth)
 server/data/catches.json    sourced catch records only
 server/data/stocking.json   published stocking dates (Santee 2026-27 calendar)
+server/data/store.json      additive runtime store (empty by default)
+server/data/sources.json    source registry with terms status and refresh intervals
+server/data/scoring.json    bite score weights and model version
+server/data/lureRules.json  editable species/season/condition lure rules
 web/index.html          dashboard shell
 web/styles.css          dark "night water" theme, responsive
 web/app.js              vanilla SPA: rail, hero, forecast, lake, research tabs
 scripts/solunar.js      CLI forecast
 scripts/research.js     CLI research report
+scripts/refresh-research.js  CLI refresh_research (--lake, --since, --dry-run, --json)
 scripts/export-static.js  builds the static Pages bundle in _site/
 .github/workflows/pages.yml  builds and deploys _site/ to GitHub Pages
-test/                   astro, solunar, lake forecast, research, server, dashboard (85 tests)
+test/                   astro, solunar, lake forecast, research, server, dashboard, scoring, adapters, refresh, API/UI v2 (123 tests)
 ```
 
 ## Tests
@@ -213,6 +300,10 @@ npm test
 - `test/dashboard.test.js` — drives the real `web/app.js` against the real server through a small DOM
   shim: 8 rail buttons with non-identical scores, hero rendering, day selection, all three tabs, lake
   switching.
+- `test/scoring.test.js`, `test/lureEngine.test.js`, `test/adapters.test.js`, `test/refresh.test.js`,
+  `test/catchLog.test.js`, `test/apiV2.test.js`, `test/dashboardV2.test.js` — weights, missing-data
+  reweighting, reproducible hashes, fixture-based adapters, dedupe, refresh retries/cache/locking/stale
+  behavior, private catch spots, gated routes, and the flagged Bite planner UI.
 
 ## Known gaps
 

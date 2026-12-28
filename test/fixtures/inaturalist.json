@@ -1,0 +1,21 @@
+{
+  "total_results": 2,
+  "results": [
+    {
+      "id": 123456,
+      "observed_on": "2026-12-20",
+      "created_at": "2026-12-20T18:22:00Z",
+      "license_code": "cc-by-nc",
+      "taxon": { "name": "Largemouth Bass" },
+      "quality_grade": "research"
+    },
+    {
+      "id": 123457,
+      "observed_on": "2026-12-18",
+      "created_at": "2026-12-18T14:05:00Z",
+      "license_code": "cc0",
+      "taxon": { "name": "Rainbow Trout" },
+      "quality_grade": "research"
+    }
+  ]
+}

@@ -19,7 +19,23 @@ const state = {
   research: null,
   researchSpecies: '',
   researchMonth: new Date().getMonth() + 1,
+  features: {},
+  v2: null,
+  v2Species: '',
+  v2Mode: 'day',
+  selectedCell: null,
+  selectedSeason: null,
+  refreshStatus: null,
+  reportPreview: null,
+  reportStatus: null,
+  reportDraft: { text: '', url: '' },
 };
+
+function availableTabs() {
+  const tabs = [...TABS];
+  if (state.features?.forecast_v2) tabs.push({ id: 'bite', label: 'Bite planner' });
+  return tabs;
+}
 
 function h(tag, attrs = {}, ...children) {
   const el = document.createElement(tag);
@@ -213,6 +229,13 @@ async function selectLake(lakeId, { updateHash = true } = {}) {
     state.detail = detailBody.lake;
     state.research = null;
     state.researchSpecies = '';
+    state.v2 = null;
+    state.v2Species = '';
+    state.selectedCell = null;
+    state.selectedSeason = null;
+    state.reportPreview = null;
+    state.reportStatus = null;
+    state.reportDraft = { text: '', url: '' };
     state.dayIndex = clamp(Number(readHash().day ?? 0) || 0, 0, forecastBody.days.length - 1);
     renderAll();
     if (updateHash) syncHash();
@@ -337,7 +360,7 @@ function renderHero() {
 function renderTabs() {
   const nav = $('#tabs');
   nav.replaceChildren(
-    ...TABS.map((tab) =>
+    ...availableTabs().map((tab) =>
       h('button', {
         class: 'tab',
         type: 'button',
@@ -365,6 +388,13 @@ function renderTabBody() {
   else if (state.tab === 'research') {
     body.replaceChildren(...renderResearchShell().filter(Boolean));
     loadResearch();
+  } else if (state.tab === 'bite') {
+    if (state.v2 && state.v2.lake?.id === state.lakeId) {
+      body.replaceChildren(...renderBitePlanner().filter(Boolean));
+    } else {
+      body.replaceChildren(...renderBiteShell().filter(Boolean));
+      loadBitePlanner();
+    }
   } else body.replaceChildren(...renderForecastTab().filter(Boolean));
 }
 
@@ -986,6 +1016,8 @@ function renderLakeTab() {
     stockingEventsCard(lake),
     accessCard(lake),
     notableCard(lake),
+    state.features?.refresh_research ? researchRefreshCard() : null,
+    state.features?.report_import ? reportImportCard() : null,
   ];
 }
 
@@ -1352,12 +1384,17 @@ async function boot() {
   if (!clockTimer) clockTimer = setInterval(tickClock, 30_000);
 
   try {
-    const [lakesBody, todayBody] = await Promise.all([api('/api/lakes'), api('/api/today')]);
+    const [lakesBody, todayBody, healthBody] = await Promise.all([
+      api('/api/lakes'),
+      api('/api/today'),
+      api('/api/health').catch(() => ({ features: {} })),
+    ]);
     state.lakes = lakesBody.lakes;
     state.today = todayBody;
+    state.features = healthBody.features ?? {};
 
     const hash = readHash();
-    if (hash.tab && TABS.some((tab) => tab.id === hash.tab)) state.tab = hash.tab;
+    if (hash.tab && availableTabs().some((tab) => tab.id === hash.tab)) state.tab = hash.tab;
 
     let saved = null;
     try {
@@ -1382,9 +1419,620 @@ async function boot() {
   return true;
 }
 
+
+function adminToken() {
+  try {
+    return localStorage.getItem('ff.adminToken') ?? '';
+  } catch {
+    return '';
+  }
+}
+
+function setAdminToken(value) {
+  try {
+    localStorage.setItem('ff.adminToken', value);
+  } catch {
+  }
+}
+
+async function adminPost(path, payload) {
+  const res = await fetch(path, {
+    method: 'POST',
+    headers: {
+      Accept: 'application/json',
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${adminToken()}`,
+    },
+    body: JSON.stringify(payload),
+  });
+  let body = null;
+  try {
+    body = await res.json();
+  } catch {
+    body = null;
+  }
+  if (!res.ok) throw new Error(body?.error ?? `Request failed: ${res.status}`);
+  return body;
+}
+
+function researchRefreshCard() {
+  const status = state.refreshStatus;
+  const button = h('button', {
+    class: 'btn',
+    type: 'button',
+    text: status?.loading ? 'Refreshing…' : 'Refresh research',
+    disabled: Boolean(status?.loading),
+    onclick: async () => {
+      state.refreshStatus = { loading: true };
+      if (state.tab === 'lake') renderTabBody();
+      try {
+        const result = await adminPost('/api/refresh', { lake: state.lakeId, since: 14 });
+        state.refreshStatus = { loading: false, result };
+        toast(`Research refreshed: ${result.counts.new} new, ${result.counts.duplicate} duplicate, ${result.counts.failed} failed.`);
+      } catch (err) {
+        state.refreshStatus = { loading: false, error: err.message };
+        toast(err.message);
+      }
+      if (state.tab === 'lake') renderTabBody();
+    },
+  });
+  const tokenInput = h('input', {
+    class: 'pill',
+    type: 'password',
+    placeholder: 'Admin token',
+    value: adminToken(),
+    'aria-label': 'Admin token',
+    oninput: (event) => setAdminToken(event.target.value),
+  });
+  return h(
+    'section',
+    { class: 'card' },
+    h(
+      'div',
+      { class: 'card-head' },
+      h('h3', { text: 'Research refresh' }),
+      h('span', { class: 'hint', text: 'weather, water and reports' }),
+    ),
+    h(
+      'p',
+      { class: 'small muted', text: 'Runs the refresh_research job for this lake. Failed sources keep their old data and are marked stale.' },
+    ),
+    h('div', { class: 'control-row' }, tokenInput, button),
+    status?.error ? h('p', { class: 'small muted', role: 'alert', text: status.error }) : null,
+    status?.result
+      ? h(
+          'div',
+          { style: { marginTop: '10px' } },
+          h('p', {
+            class: 'small',
+            text: `${status.result.counts.new} new · ${status.result.counts.duplicate} duplicate · ${status.result.counts.failed} failed · ${status.result.counts.skipped} skipped`,
+          }),
+          h(
+            'ul',
+            { class: 'list small' },
+            ...(status.result.sourceStatus ?? []).map((entry) =>
+              h('li', {
+                text: `${entry.name}: last success ${entry.lastSuccess ?? 'never'}${entry.lastError ? ` · error: ${entry.lastError}` : ''}${entry.stale ? ' · stale' : ''}`,
+              }),
+            ),
+          ),
+        )
+      : null,
+  );
+}
+
+function reportImportCard() {
+  const preview = state.reportPreview;
+  const status = state.reportStatus;
+  const tokenInput = h('input', {
+    class: 'pill',
+    type: 'password',
+    placeholder: 'Admin token',
+    value: adminToken(),
+    'aria-label': 'Admin token',
+    oninput: (event) => setAdminToken(event.target.value),
+  });
+  const textArea = h('textarea', {
+    class: 'report-text',
+    rows: '3',
+    placeholder: 'Paste report text…',
+    'aria-label': 'Report text',
+    oninput: (event) => {
+      state.reportDraft.text = event.target.value ?? '';
+    },
+  });
+  textArea.textContent = state.reportDraft.text;
+  const urlInput = h('input', {
+    class: 'pill',
+    type: 'url',
+    placeholder: 'https://source.example/report',
+    value: state.reportDraft.url,
+    'aria-label': 'Report URL',
+    oninput: (event) => {
+      state.reportDraft.url = event.target.value ?? '';
+    },
+  });
+  const lakeChoices = state.lakes ?? [];
+  const speciesChoicesList = state.detail ? speciesChoices(state.detail) : [];
+  const lakeSelect = h(
+    'select',
+    { class: 'pill', 'aria-label': 'Report lake' },
+    ...lakeChoices.map((lake) =>
+      h('option', {
+        value: lake.id,
+        selected: (preview?.fields?.waterBodyId ?? state.lakeId) === lake.id,
+        text: lake.name,
+      }),
+    ),
+  );
+  const speciesSelect = h(
+    'select',
+    { class: 'pill', 'aria-label': 'Report species' },
+    h('option', { value: '', selected: !preview?.fields?.speciesId, text: 'Unknown species' }),
+    ...speciesChoicesList.map((choice) =>
+      h('option', {
+        value: choice.id,
+        selected: preview?.fields?.speciesId === choice.id,
+        text: choice.name,
+      }),
+    ),
+  );
+  const dateInput = h('input', {
+    class: 'pill',
+    type: 'date',
+    value: preview?.fields?.caughtDate ?? '',
+    'aria-label': 'Report date',
+  });
+
+  const previewButton = h('button', {
+    class: 'btn',
+    type: 'button',
+    text: 'Preview fields',
+    onclick: async () => {
+      state.reportStatus = { loading: true };
+      if (state.tab === 'lake') renderTabBody();
+      try {
+        const text = state.reportDraft.text || textArea.value || '';
+        const url = state.reportDraft.url || urlInput.value || null;
+        state.reportDraft = { text, url: url ?? '' };
+        const result = await adminPost('/api/reports/preview', { text, url });
+        state.reportPreview = result;
+        state.reportStatus = null;
+      } catch (err) {
+        state.reportStatus = { error: err.message };
+      }
+      if (state.tab === 'lake') renderTabBody();
+    },
+  });
+  const saveButton = preview
+    ? h('button', {
+        class: 'btn',
+        type: 'button',
+        text: 'Save report',
+        onclick: async () => {
+          state.reportStatus = { loading: true };
+          if (state.tab === 'lake') renderTabBody();
+          try {
+            const fields = {
+              ...preview.fields,
+              waterBodyId: lakeSelect.value || preview.fields.waterBodyId,
+              speciesId: speciesSelect.value || null,
+              caughtDate: dateInput.value || preview.fields.caughtDate,
+            };
+            const result = await adminPost('/api/reports', {
+              text: state.reportDraft.text || textArea.value || '',
+              url: state.reportDraft.url || urlInput.value || preview.fields.url || null,
+              fields,
+              confirm: true,
+            });
+            state.reportStatus = result.queued
+              ? { message: 'Lake match was uncertain, so the report was sent to the review queue.' }
+              : result.duplicate
+                ? { message: 'Duplicate report already on file.' }
+                : { message: 'Report saved.' };
+            state.reportPreview = null;
+            if (!result.duplicate) {
+              state.reportDraft = { text: '', url: '' };
+            }
+            toast(state.reportStatus.message);
+          } catch (err) {
+            state.reportStatus = { error: err.message };
+          }
+          if (state.tab === 'lake') renderTabBody();
+        },
+      })
+    : null;
+
+  return h(
+    'section',
+    { class: 'card' },
+    h(
+      'div',
+      { class: 'card-head' },
+      h('h3', { text: 'Add report' }),
+      h('span', { class: 'hint', text: 'manual import, owner only' }),
+    ),
+    h('p', { class: 'small muted', text: 'Paste a URL or report text, preview the extracted fields, then save.' }),
+    h('div', { class: 'control-row' }, urlInput),
+    textArea,
+    h('div', { class: 'control-row' }, tokenInput, previewButton, saveButton),
+    preview
+      ? h(
+          'div',
+          { class: 'report-preview' },
+          h('div', { class: 'control-row' }, lakeSelect, speciesSelect, dateInput),
+          h('p', {
+            class: 'small muted',
+            text: `Extracted: ${preview.fields.species ?? 'unknown species'} · ${preview.fields.caughtDate ?? 'no date'} · lure ${preview.fields.lure ?? '—'} · color ${preview.fields.color ?? '—'} · bait ${preview.fields.bait ?? '—'} · depth ${preview.fields.depthFt ?? '—'}`,
+          }),
+          preview.review.uncertainLake
+            ? h('p', { class: 'small muted', text: 'Lake match was uncertain. Pick the lake before saving or it will go to review.' })
+            : null,
+        )
+      : null,
+    status?.error ? h('p', { class: 'small muted', role: 'alert', text: status.error }) : null,
+    status?.message ? h('p', { class: 'small', role: 'status', text: status.message }) : null,
+  );
+}
+
+function renderBiteShell() {
+  return [
+    h(
+      'section',
+      { class: 'card' },
+      h('div', { class: 'card-head' }, h('h3', { text: 'Bite planner' }), h('span', { class: 'hint', text: 'per-hour model' })),
+      h('div', { id: 'bite-body' }, h('p', { class: 'small muted', text: 'Loading the bite model…' })),
+    ),
+  ];
+}
+
+let biteToken = 0;
+
+async function loadBitePlanner() {
+  const body = $('#bite-body');
+  if (!body || !state.lakeId) return;
+  const token = ++biteToken;
+  const params = new URLSearchParams({ lake: state.lakeId, days: '1' });
+  if (state.v2Species) params.set('species', state.v2Species);
+  try {
+    const result = await api(`/api/forecast/v2?${params}`);
+    if (token !== biteToken) return;
+    state.v2 = result;
+    renderTabs();
+    if (state.tab === 'bite') {
+      const host = $('#tab-body');
+      host.replaceChildren(...renderBitePlanner().filter(Boolean));
+    }
+  } catch (err) {
+    if (token !== biteToken) return;
+    body.replaceChildren(h('p', { class: 'small muted', text: err.message }));
+  }
+}
+
+function heatClass(score) {
+  if (score == null) return 'heat-missing';
+  if (score >= 80) return 'heat-4';
+  if (score >= 60) return 'heat-3';
+  if (score >= 40) return 'heat-2';
+  if (score >= 20) return 'heat-1';
+  return 'heat-0';
+}
+
+const hourShort = (hour) => {
+  if (hour === 0) return '12a';
+  if (hour === 12) return '12p';
+  return hour < 12 ? `${hour}a` : `${hour - 12}p`;
+};
+
+function renderBitePlanner() {
+  const v2 = state.v2;
+  if (!v2) return [];
+  const day = v2.days?.[0];
+  const speciesOptions = v2.chart.rows.map((row) => row.speciesId);
+  const speciesSelect = h(
+    'select',
+    {
+      class: 'pill',
+      'aria-label': 'Target species',
+      onchange: (event) => {
+        state.v2Species = event.target.value;
+        state.v2 = null;
+        state.selectedCell = null;
+        state.selectedSeason = null;
+        if (state.tab === 'bite') {
+          renderTabBody();
+        }
+      },
+    },
+    ...v2.chart.rows.map((row) =>
+      h('option', {
+        value: row.speciesId,
+        selected: row.speciesId === v2.species.id,
+        text: row.speciesName,
+      }),
+    ),
+  );
+
+  const dayView = state.v2Mode !== 'seasonal';
+  const toggle = h(
+    'div',
+    { class: 'segmented', role: 'group', 'aria-label': 'Chart view' },
+    h('button', {
+      class: `seg-btn${dayView ? ' active' : ''}`,
+      type: 'button',
+      'aria-pressed': dayView ? 'true' : 'false',
+      text: '24 hours',
+      onclick: () => {
+        state.v2Mode = 'day';
+        if (state.tab === 'bite') renderTabBody();
+      },
+    }),
+    h('button', {
+      class: `seg-btn${!dayView ? ' active' : ''}`,
+      type: 'button',
+      'aria-pressed': !dayView ? 'true' : 'false',
+      text: '12 months',
+      onclick: () => {
+        state.v2Mode = 'seasonal';
+        if (state.tab === 'bite') renderTabBody();
+      },
+    }),
+  );
+
+  let markerNote = '';
+  if (dayView) {
+    markerNote = `Sunrise ${v2.chart.sunriseLabel ?? '—'} · sunset ${v2.chart.sunsetLabel ?? '—'}${v2.chart.currentHour != null ? ` · now ${hourShort(v2.chart.currentHour)}` : ''}`;
+  }
+
+  const chartCard = h(
+    'section',
+    { class: 'card' },
+    h('div', { class: 'card-head' }, h('h3', { text: 'Best times chart' }), toggle),
+    h('p', { class: 'small muted', text: dayView ? markerNote : 'Seasonal timing uses modelled water temperature.' }),
+    dayView ? renderDayHeatmap(v2) : renderSeasonalHeatmap(v2),
+    renderSelectionDetail(v2),
+  );
+
+  const summaryCard = h(
+    'section',
+    { class: 'card' },
+    h('div', { class: 'card-head' }, h('h3', { text: `${v2.species.name} bite score` }), speciesSelect),
+    h(
+      'div',
+      { class: 'grid-3' },
+      statTile('Daily average', day?.dailyScore != null ? `${day.dailyScore}/100` : '—', v2.date),
+      statTile('Best hour', day?.bestHour ? `${day.bestHour.score}/100` : '—', day?.bestHour ? hourShort(day.bestHour.hour) : 'no data'),
+      statTile('Confidence', v2.confidence.level, v2.confidence.waterTempEstimated ? 'water temp estimated' : 'water temp measured'),
+    ),
+    v2.confidence.notes?.length
+      ? h('ul', { class: 'list small' }, ...v2.confidence.notes.map((note) => h('li', { text: note })))
+      : null,
+    h('p', {
+      class: 'small muted',
+      text: `Model ${v2.modelVersion} · weights: water ${v2.weights.waterTemp}, time ${v2.weights.timeOfDay}, reports ${v2.weights.recentReports}, weather ${v2.weights.weather}, season ${v2.weights.season}, moon ${v2.weights.moon}.${v2.attribution ? ` ${v2.attribution}.` : ''}`,
+    }),
+  );
+
+  const lure = v2.lure;
+  const lureCard = h(
+    'section',
+    { class: 'card' },
+    h('div', { class: 'card-head' }, h('h3', { text: 'Lures, color, bait and depth' }), h('span', { class: 'hint', text: lure.bestWindow ?? lure.season })),
+    h('div', { class: 'grid-2' },
+      h(
+        'div',
+        {},
+        h('h4', { class: 'mini-title', text: 'Suggested lures' }),
+        h('div', { class: 'chip-row' }, ...lure.lures.map((item) => h('span', { class: 'chip', text: item }))),
+        h('h4', { class: 'mini-title', text: 'Natural baits' }),
+        h('div', { class: 'chip-row' }, ...(lure.naturalBaits.length ? lure.naturalBaits : ['None listed']).map((item) => h('span', { class: 'chip', text: item }))),
+        lure.removed?.length
+          ? h('p', { class: 'small muted', text: `Filtered by local rules: ${lure.removed.join(', ')}` })
+          : null,
+      ),
+      h(
+        'div',
+        {},
+        h('h4', { class: 'mini-title', text: 'Depth' }),
+        h('p', { class: 'small', text: lure.depth ?? '—' }),
+        h('h4', { class: 'mini-title', text: 'Retrieve' }),
+        h('p', { class: 'small', text: lure.retrieve ?? '—' }),
+        h('h4', { class: 'mini-title', text: 'Color' }),
+        lure.colors.length
+          ? h('ul', { class: 'list small' }, ...lure.colors.map((color) => h('li', { text: `${color.value} — ${color.why}` })))
+          : h('p', { class: 'small muted', text: 'Match natural forage until water clarity is known.' }),
+      ),
+    ),
+    lure.explanation?.length
+      ? h('ul', { class: 'list small', style: { marginTop: '10px' } }, ...lure.explanation.map((reason) => h('li', { text: reason })))
+      : null,
+  );
+
+  const regs = v2.regulations;
+  const rulesCard = h(
+    'section',
+    { class: 'card' },
+    h('div', { class: 'card-head' }, h('h3', { text: 'Season, size and bait rules' }), h('span', { class: 'hint', text: regs?.agency ?? 'official agency' })),
+    h('p', { class: 'small', text: `Season: ${regs?.season?.spawnMonthNames?.length ? regs.season.spawnMonthNames.join(', ') : 'no spawn season listed'}.` }),
+    regs?.sizeAndBag?.length
+      ? h('ul', { class: 'list small' }, ...regs.sizeAndBag.map((line) => h('li', { text: line })))
+      : h('p', { class: 'small muted', text: 'Size and bag limits are not published here; check the official agency link.' }),
+    regs?.baitRules?.length
+      ? h('ul', { class: 'list small' }, ...regs.baitRules.map((line) => h('li', { text: line })))
+      : h('p', { class: 'small muted', text: 'No lake-specific bait restriction is listed here.' }),
+    regs?.agencyUrl
+      ? h('p', { class: 'small' }, h('a', { href: regs.agencyUrl, target: '_blank', rel: 'noopener noreferrer', text: `Official agency: ${regs.agency}` }))
+      : null,
+    h('p', { class: 'small muted', text: regs?.note ?? '' }),
+  );
+
+  const reportsCard = h(
+    'section',
+    { class: 'card' },
+    h('div', { class: 'card-head' }, h('h3', { text: 'Recent reports' }), h('span', { class: 'hint', text: `${v2.reports.length} sourced` })),
+    v2.reports.length
+      ? h(
+          'ul',
+          { class: 'report-list' },
+          ...v2.reports.slice(0, 10).map((report) =>
+            h(
+              'li',
+              {},
+              h('a', { href: report.url ?? '#', target: '_blank', rel: 'noopener noreferrer', text: report.summary || `${report.kind} report` }),
+              h('span', {
+                class: 'small muted',
+                text: ` — ${report.source} · ${report.caughtDate ?? report.publishedDate ?? 'no date'}${report.species ? ` · ${report.species}` : ''}`,
+              }),
+            ),
+          ),
+        )
+      : h('p', { class: 'small muted', text: 'No sourced reports on file for this lake yet.' }),
+  );
+
+  return [
+    h('div', { class: 'grid-2' }, summaryCard, chartCard),
+    lureCard,
+    rulesCard,
+    reportsCard,
+  ];
+}
+
+function renderDayHeatmap(v2) {
+  const chart = v2.chart;
+  const header = h(
+    'tr',
+    {},
+    h('th', { class: 'heat-row-label', scope: 'col', text: 'Species' }),
+    ...chart.hours.map((hour) => {
+      let marker = '';
+      if (chart.sunriseMin != null && Math.floor(chart.sunriseMin / 60) % 24 === hour) marker = '☀';
+      if (chart.sunsetMin != null && Math.floor(chart.sunsetMin / 60) % 24 === hour) marker = marker ? '☀' : '☾';
+      return h('th', {
+        scope: 'col',
+        class: `heat-hour${chart.currentHour === hour ? ' is-now' : ''}`,
+        title: `${hourShort(hour)}${marker === '☀' ? ' · sunrise/sunset' : marker === '☾' ? ' · sunset' : ''}`,
+        text: `${hourShort(hour)}${marker ? ` ${marker}` : ''}`,
+      });
+    }),
+  );
+  const rows = chart.rows.map((row) =>
+    h(
+      'tr',
+      {},
+      h('th', { class: 'heat-row-label', scope: 'row', text: row.speciesName }),
+      ...row.hours.map((score, hour) => {
+        const selected =
+          state.selectedCell?.speciesId === row.speciesId && state.selectedCell?.hour === hour;
+        return h('td', { class: `heat-cell ${heatClass(score)}${selected ? ' is-selected' : ''}` }, h('button', {
+          class: 'heat-btn',
+          type: 'button',
+          title: score == null ? `${row.speciesName} ${hourShort(hour)}: missing data` : `${row.speciesName} ${hourShort(hour)}: ${score}/100`,
+          'aria-label': score == null ? `${row.speciesName} at ${hourShort(hour)}: missing data` : `${row.speciesName} at ${hourShort(hour)}: ${score} out of 100`,
+          text: score == null ? '' : String(score),
+          onclick: () => {
+            state.selectedCell = { speciesId: row.speciesId, hour };
+            state.selectedSeason = null;
+            if (row.speciesId !== v2.species.id) {
+              state.v2Species = row.speciesId;
+              state.v2 = null;
+            }
+            if (state.tab === 'bite') renderTabBody();
+          },
+        }));
+      }),
+    ),
+  );
+  return h('div', { class: 'heat-scroll' }, h('table', { class: 'heatmap' }, h('thead', {}, header), h('tbody', {}, ...rows)));
+}
+
+function renderSeasonalHeatmap(v2) {
+  const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const header = h(
+    'tr',
+    {},
+    h('th', { class: 'heat-row-label', scope: 'col', text: 'Species' }),
+    ...months.map((name) => h('th', { scope: 'col', class: 'heat-hour', text: name })),
+  );
+  const rows = v2.chart.seasonal.map((row) =>
+    h(
+      'tr',
+      {},
+      h('th', { class: 'heat-row-label', scope: 'row', text: row.speciesName }),
+      ...row.months.map((entry) => {
+        const selected =
+          state.selectedSeason?.speciesId === row.speciesId && state.selectedSeason?.month === entry.month;
+        return h('td', { class: `heat-cell ${heatClass(entry.score)}${selected ? ' is-selected' : ''}` }, h('button', {
+          class: 'heat-btn',
+          type: 'button',
+          title: `${row.speciesName} ${entry.name}: ${entry.score}/100`,
+          'aria-label': `${row.speciesName} in ${entry.name}: ${entry.score} out of 100`,
+          text: String(entry.score),
+          onclick: () => {
+            state.selectedSeason = { speciesId: row.speciesId, month: entry.month };
+            state.selectedCell = null;
+            if (state.tab === 'bite') renderTabBody();
+          },
+        }));
+      }),
+    ),
+  );
+  return h('div', { class: 'heat-scroll' }, h('table', { class: 'heatmap' }, h('thead', {}, header), h('tbody', {}, ...rows)));
+}
+
+function renderSelectionDetail(v2) {
+  if (state.selectedCell) {
+    const row = v2.chart.rows.find((entry) => entry.speciesId === state.selectedCell.speciesId);
+    const detailDay = state.selectedCell.speciesId === v2.species.id ? v2.days[0] : null;
+    const hour = state.selectedCell.hour;
+    if (row && detailDay) {
+      const cell = detailDay.hourlyScore?.[hour];
+      if (!cell) return null;
+      return h(
+        'div',
+        { class: 'detail-panel' },
+        h('h4', { class: 'mini-title', text: `${row.speciesName} at ${hourShort(hour)}: ${cell.score ?? '—'}/100 · confidence ${cell.confidence}` }),
+        h(
+          'ul',
+          { class: 'list small' },
+          ...Object.entries(cell.factors).map(([key, factor]) =>
+            h('li', {
+              text: `${key}: ${factor.score == null ? 'missing' : Math.round(factor.score * 100)}/100 (weight ${factor.weight}) — ${factor.detail}`,
+            }),
+          ),
+        ),
+        cell.missing?.length ? h('p', { class: 'small muted', text: `Missing factors dropped and reweighted: ${cell.missing.join(', ')}` }) : null,
+      );
+    }
+    if (row) {
+      return h(
+        'div',
+        { class: 'detail-panel' },
+        h('h4', { class: 'mini-title', text: `${row.speciesName} at ${hourShort(hour)}: ${row.hours[hour] ?? '—'}/100` }),
+        h('p', { class: 'small muted', text: `Switch target species to ${row.speciesName} to see the full factor breakdown for this cell.` }),
+      );
+    }
+  }
+  if (state.selectedSeason) {
+    const row = v2.chart.seasonal.find((entry) => entry.speciesId === state.selectedSeason.speciesId);
+    const entry = row?.months.find((month) => month.month === state.selectedSeason.month);
+    if (entry) {
+      return h(
+        'div',
+        { class: 'detail-panel' },
+        h('h4', { class: 'mini-title', text: `${row.speciesName} in ${entry.name}: ${entry.score}/100` }),
+        h('p', {
+          class: 'small muted',
+          text: `Water temperature ${entry.waterF} °F (estimated) · ${entry.spawn ? 'inside spawn window' : 'outside spawn window'}`,
+        }),
+      );
+    }
+  }
+  return h('p', { class: 'small muted', style: { marginTop: '8px' }, text: 'Tap a cell for the factor breakdown and confidence.' });
+}
+
 window.addEventListener('hashchange', () => {
   const hash = readHash();
-  if (hash.tab && hash.tab !== state.tab && TABS.some((tab) => tab.id === hash.tab)) {
+  if (hash.tab && hash.tab !== state.tab && availableTabs().some((tab) => tab.id === hash.tab)) {
     state.tab = hash.tab;
     renderTabs();
     renderTabBody();

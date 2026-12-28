@@ -13,7 +13,8 @@
     "build:site": "node scripts/export-static.js",
     "test": "node --test",
     "solunar": "node scripts/solunar.js",
-    "research": "node scripts/research.js"
+    "research": "node scripts/research.js",
+    "refresh-research": "node scripts/refresh-research.js"
   },
   "keywords": [
     "fishing",

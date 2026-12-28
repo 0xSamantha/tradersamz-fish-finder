@@ -1141,3 +1141,169 @@ button {
     transition-duration: 0.001ms !important;
   }
 }
+
+/* Bite planner and additive research tools */
+.control-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin-top: 10px;
+}
+
+.btn {
+  cursor: pointer;
+}
+
+.btn:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.mini-title {
+  margin: 10px 0 4px;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.chip {
+  display: inline-block;
+  padding: 3px 8px;
+  border: 1px solid var(--line-soft);
+  background: var(--panel-2);
+  font-size: 12px;
+}
+
+.segmented {
+  display: inline-flex;
+}
+
+.seg-btn {
+  cursor: pointer;
+  padding: 4px 10px;
+  font-size: 12px;
+  background: var(--panel-2);
+  border: 1px solid var(--line);
+  color: var(--text);
+}
+
+.seg-btn.active {
+  background: var(--accent);
+  color: #fff6e6;
+}
+
+.heat-scroll {
+  overflow-x: auto;
+  margin-top: 10px;
+}
+
+.heatmap {
+  border-collapse: collapse;
+  width: 100%;
+  min-width: 760px;
+  table-layout: fixed;
+}
+
+.heatmap th,
+.heatmap td {
+  border: 1px solid var(--line-soft);
+  padding: 0;
+  text-align: center;
+  font-size: 10.5px;
+}
+
+.heatmap thead th {
+  background: var(--panel-3);
+  color: var(--muted);
+  padding: 4px 2px;
+  font-weight: 600;
+}
+
+.heat-row-label {
+  width: 118px;
+  min-width: 118px;
+  text-align: left !important;
+  padding: 4px 6px !important;
+  background: var(--panel-2);
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.heat-hour.is-now {
+  outline: 2px solid var(--amber);
+  outline-offset: -2px;
+}
+
+.heat-btn {
+  display: block;
+  width: 100%;
+  min-height: 26px;
+  padding: 2px 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.heat-cell.is-selected {
+  outline: 2px solid var(--text);
+  outline-offset: -2px;
+}
+
+/* Color-blind-safe sequential scale (light to dark blue) with numeric labels. */
+.heat-missing {
+  background: repeating-linear-gradient(45deg, #efe7d5, #efe7d5 4px, #e2d8c1 4px, #e2d8c1 8px);
+}
+
+.heat-0 { background: #f0f7fb; color: #102a3a; }
+.heat-1 { background: #cfe4f1; color: #102a3a; }
+.heat-2 { background: #9fc9e0; color: #0b2230; }
+.heat-3 { background: #5fa3c7; color: #06161f; }
+.heat-4 { background: #1f6b94; color: #ffffff; }
+
+.detail-panel {
+  margin-top: 12px;
+  padding: 10px;
+  border: 1px solid var(--line-soft);
+  background: var(--panel-2);
+}
+
+.report-text {
+  display: block;
+  width: 100%;
+  margin-top: 8px;
+  padding: 8px;
+  font: inherit;
+  color: var(--text);
+  background: var(--panel-2);
+  border: 1px solid var(--line);
+  resize: vertical;
+}
+
+.report-preview {
+  margin-top: 10px;
+  padding-top: 6px;
+  border-top: 1px solid var(--line-soft);
+}
+
+.report-list {
+  margin: 10px 0 0;
+  padding-left: 18px;
+  display: grid;
+  gap: 6px;
+}
+
+.report-list a {
+  color: var(--sky);
+}
