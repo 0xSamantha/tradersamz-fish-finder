@@ -72,6 +72,12 @@ export function suggestLures({
   let depth = speciesRules.depth ?? null;
   let retrieve = seasonRules.retrieve ?? speciesRules.retrieve ?? null;
   let colors = [];
+  const speciesPalette = speciesRules.softbaitColors ?? rules.defaultSoftbaitColors ?? [];
+  let softbaitColors = speciesPalette.map((entry) => ({
+    value: entry.color,
+    why: entry.when,
+    source: 'species',
+  }));
   const suggestions = [];
 
   if (seasonRules.lures?.length) {
@@ -105,6 +111,15 @@ export function suggestLures({
     seenBoosts.add(key);
     if (boost.kind === 'color') {
       colors.unshift({ value: boost.value, why: 'Supported by a recent local report.' });
+      const existingIndex = softbaitColors.findIndex(
+        (entry) => entry.value.toLowerCase() === boost.value.toLowerCase(),
+      );
+      const existing = existingIndex >= 0 ? softbaitColors.splice(existingIndex, 1)[0] : null;
+      softbaitColors.unshift({
+        value: boost.value,
+        why: `Supported by a recent local report.${existing?.why ? ` ${existing.why}.` : ''}`,
+        source: 'report',
+      });
     } else if (boost.kind === 'bait') {
       naturalBaits.unshift(boost.value);
     } else {
@@ -139,6 +154,8 @@ export function suggestLures({
     lures: filtered.lures,
     naturalBaits: filtered.naturalBaits,
     colors,
+    softbaitColors,
+    colorSourceNotes: speciesRules.colorSourceNotes ?? null,
     depth: depth ?? baseDepth,
     retrieve,
     suggestions,

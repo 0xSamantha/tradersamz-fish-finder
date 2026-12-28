@@ -1837,14 +1837,25 @@ function renderBitePlanner() {
         h('p', { class: 'small', text: lure.depth ?? '—' }),
         h('h4', { class: 'mini-title', text: 'Retrieve' }),
         h('p', { class: 'small', text: lure.retrieve ?? '—' }),
-        h('h4', { class: 'mini-title', text: 'Color' }),
-        lure.colors.length
-          ? h('ul', { class: 'list small' }, ...lure.colors.map((color) => h('li', { text: `${color.value} — ${color.why}` })))
-          : h('p', { class: 'small muted', text: 'Match natural forage until water clarity is known.' }),
+        h('h4', { class: 'mini-title', text: 'Softbait colors' }),
+        lure.softbaitColors?.length
+          ? h('ul', { class: 'list small' }, ...lure.softbaitColors.map((color) => h('li', { text: `${color.value} — ${color.why}` })))
+          : h('p', { class: 'small muted', text: 'Match natural forage until more color data is available.' }),
+        lure.colors?.length
+          ? h(
+              'div',
+              {},
+              h('h4', { class: 'mini-title', text: 'Color cues from water and light' }),
+              h('ul', { class: 'list small' }, ...lure.colors.map((color) => h('li', { text: `${color.value} — ${color.why}` }))),
+            )
+          : null,
       ),
     ),
     lure.explanation?.length
       ? h('ul', { class: 'list small', style: { marginTop: '10px' } }, ...lure.explanation.map((reason) => h('li', { text: reason })))
+      : null,
+    lure.colorSourceNotes
+      ? h('p', { class: 'small muted', style: { marginTop: '10px' }, text: `Color research: ${lure.colorSourceNotes}` })
       : null,
   );
 

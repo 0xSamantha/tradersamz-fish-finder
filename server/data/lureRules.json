@@ -3,132 +3,511 @@
   "conditionRules": [
     {
       "id": "clear-bright",
-      "when": { "clarity": ["clear"], "light": ["bright"] },
+      "when": {
+        "clarity": [
+          "clear"
+        ],
+        "light": [
+          "bright"
+        ]
+      },
       "suggestions": [
-        { "kind": "color", "value": "Natural colors (green pumpkin, silver, shad)", "why": "Clear water and bright sun make fish wary of unnatural colors." },
-        { "kind": "profile", "value": "Smaller profile", "why": "Clear water lets fish inspect the bait closely." },
-        { "kind": "retrieve", "value": "Slower and deeper", "why": "Bright light pushes fish to cover and deeper water." }
+        {
+          "kind": "color",
+          "value": "Natural colors (green pumpkin, silver, shad)",
+          "why": "Clear water and bright sun make fish wary of unnatural colors."
+        },
+        {
+          "kind": "profile",
+          "value": "Smaller profile",
+          "why": "Clear water lets fish inspect the bait closely."
+        },
+        {
+          "kind": "retrieve",
+          "value": "Slower and deeper",
+          "why": "Bright light pushes fish to cover and deeper water."
+        }
       ]
     },
     {
       "id": "stained",
-      "when": { "clarity": ["stained"] },
+      "when": {
+        "clarity": [
+          "stained"
+        ]
+      },
       "suggestions": [
-        { "kind": "color", "value": "Chartreuse or white accents", "why": "Stained water hides subtle colors, so high-contrast accents help." },
-        { "kind": "retrieve", "value": "More vibration", "why": "Fish find baits by lateral line in discolored water." }
+        {
+          "kind": "color",
+          "value": "Chartreuse or white accents",
+          "why": "Stained water hides subtle colors, so high-contrast accents help."
+        },
+        {
+          "kind": "retrieve",
+          "value": "More vibration",
+          "why": "Fish find baits by lateral line in discolored water."
+        }
       ]
     },
     {
       "id": "muddy",
-      "when": { "clarity": ["muddy"] },
+      "when": {
+        "clarity": [
+          "muddy"
+        ]
+      },
       "suggestions": [
-        { "kind": "color", "value": "Black/blue or bright solids", "why": "Muddy water favors strong silhouettes." },
-        { "kind": "retrieve", "value": "Rattles or thumping blades", "why": "Sound carries farther than sight in muddy water." }
+        {
+          "kind": "color",
+          "value": "Black/blue or bright solids",
+          "why": "Muddy water favors strong silhouettes."
+        },
+        {
+          "kind": "retrieve",
+          "value": "Rattles or thumping blades",
+          "why": "Sound carries farther than sight in muddy water."
+        }
       ]
     },
     {
       "id": "low-light",
-      "when": { "light": ["low"] },
+      "when": {
+        "light": [
+          "low"
+        ]
+      },
       "suggestions": [
-        { "kind": "color", "value": "Dark silhouettes", "why": "Fish see dark shapes against the surface at low light." },
-        { "kind": "lure", "value": "Topwater in warm water", "why": "Low light is prime time for surface presentations when water is warm." }
+        {
+          "kind": "color",
+          "value": "Dark silhouettes",
+          "why": "Fish see dark shapes against the surface at low light."
+        },
+        {
+          "kind": "lure",
+          "value": "Topwater in warm water",
+          "why": "Low light is prime time for surface presentations when water is warm."
+        }
       ]
     },
     {
       "id": "cold",
-      "when": { "waterTempF": { "max": 55 } },
+      "when": {
+        "waterTempF": {
+          "max": 55
+        }
+      },
       "suggestions": [
-        { "kind": "retrieve", "value": "Slow presentations", "why": "Cold fish are sluggish and will not chase fast baits." },
-        { "kind": "lure", "value": "Jigs, jerkbaits with long pauses, live bait", "why": "Slow, subtle offerings work best in cold water." }
+        {
+          "kind": "retrieve",
+          "value": "Slow presentations",
+          "why": "Cold fish are sluggish and will not chase fast baits."
+        },
+        {
+          "kind": "lure",
+          "value": "Jigs, jerkbaits with long pauses, live bait",
+          "why": "Slow, subtle offerings work best in cold water."
+        }
       ]
     }
   ],
   "species": {
     "largemouth-bass": {
-      "lures": ["Soft plastics", "Jigs", "Spinnerbaits", "Topwater"],
-      "naturalBaits": ["Shiners"],
+      "lures": [
+        "Soft plastics",
+        "Jigs",
+        "Spinnerbaits",
+        "Topwater"
+      ],
+      "naturalBaits": [
+        "Shiners"
+      ],
       "depth": "Shallow cover early and late; points and deeper edges midday",
       "retrieve": "Match the season: slow in cold water, steady in warm",
       "bestWindow": "Dawn and dusk in warm months, midday warming in winter",
       "season": {
-        "spawn": { "months": [2, 3, 4, 5], "lures": ["Sight-fishing plastics", "Jigs"], "retrieve": "Slow and deliberate on beds" },
-        "summer": { "months": [6, 7, 8, 9], "lures": ["Topwater", "Swimbaits", "Drop shot"], "retrieve": "Fast at dawn, slow deep midday" },
-        "winter": { "months": [12, 1], "lures": ["Jigs", "Jerkbaits"], "retrieve": "Long pauses" }
-      }
+        "spawn": {
+          "months": [
+            2,
+            3,
+            4,
+            5
+          ],
+          "lures": [
+            "Sight-fishing plastics",
+            "Jigs"
+          ],
+          "retrieve": "Slow and deliberate on beds"
+        },
+        "summer": {
+          "months": [
+            6,
+            7,
+            8,
+            9
+          ],
+          "lures": [
+            "Topwater",
+            "Swimbaits",
+            "Drop shot"
+          ],
+          "retrieve": "Fast at dawn, slow deep midday"
+        },
+        "winter": {
+          "months": [
+            12,
+            1
+          ],
+          "lures": [
+            "Jigs",
+            "Jerkbaits"
+          ],
+          "retrieve": "Long pauses"
+        }
+      },
+      "softbaitColors": [
+        {
+          "color": "Green pumpkin",
+          "when": "Default. Year-round, clear to lightly stained, any light. Texas rig, Ned or drop shot near rock and weeds; slow down below about 60\u00b0F."
+        },
+        {
+          "color": "Watermelon red flake",
+          "when": "Clear water, bright sun, about 55-80\u00b0F. Finesse rigs for wary or pressured fish."
+        },
+        {
+          "color": "Shad / pearl-silver",
+          "when": "Late spring to fall, about 65-85\u00b0F, clear water, dawn and dusk when bass chase shad. Small 2-3 in soft jerkbait or swimbait."
+        },
+        {
+          "color": "Morning dawn",
+          "when": "Clear water, bright to overcast, spring and fall. Drop-shot finesse worm when fish follow but will not commit."
+        },
+        {
+          "color": "Purple / oxblood",
+          "when": "Clear to stained, low light or overcast, cool to warm water. Worm worked slowly on structure."
+        },
+        {
+          "color": "Black/blue",
+          "when": "Stained or muddy water, dawn, dusk, night, or after rain. Creature bait or jig trailer in cover."
+        },
+        {
+          "color": "Junebug",
+          "when": "Stained water or low light, warm months. Worm along weed edges and algae."
+        },
+        {
+          "color": "Trout pattern (soft swimbait)",
+          "when": "Roughly November to May at trout-stocked lakes, any clarity. Slow retrieve near stocking areas, targeting large fish."
+        }
+      ],
+      "colorSourceNotes": "LOCAL: Dixon staff reported purple popular for swimbaits, black as fallback, Senkos and Roboworms common (undated archive) https://www.escondido.gov/m/newsflash/Archive/Item/57?arcId=63 ; Dixon clarity 14 ft in one report https://www.utahfishreports.com/fish_reports/212480/dixon-lake-fishing-report.php . Wohlford staff reported dark plastics, Aug 2026 https://www.sandiegofishreports.com/fish_reports/242435/wohlford-lake-fishing-report.php . Santee: dark worms on drop shot https://fishcaddy.com/california/san-diego-county/santee-lakes/fishing-reports . Jennings described as clear, natural colors advised https://www.bestfishinginamerica.com/california-jennings-lake-fishing.html . Murray: clear in a July report, 2-3 in shad baits, Flukes and drop shots https://fishcaddy.com/california/san-diego-county/lake-murray/fishing-reports ; threadfin shad present https://calflyfisher.com/destinations/urban-fly-fishing-san-diego/ ; 1 in threadfin made bass picky, angler switched to worms https://www.sdfish.org/viewtopic.php?p=29201 . Murray trout stocked Nov-May https://mtrp.org/lake-murray/ ; Jennings big bass on stockers, trout-colored swimbaits https://fishcaddy.com/california/san-diego-county/lake-jennings/fishing-reports . GENERAL (not San Diego data): green pumpkin, watermelon, junebug, black/blue by clarity https://www.fishusa.com/learn/best-senko-colors-for-bass/ ; morning dawn, temperatures and rigging are general angler knowledge. No local color evidence found for Loveland, Sweetwater or Cuyamaca bass."
     },
     "smallmouth-bass": {
-      "lures": ["Tubes", "Ned rigs", "Small crankbaits"],
-      "naturalBaits": ["Live worms", "Crayfish"],
+      "lures": [
+        "Tubes",
+        "Ned rigs",
+        "Small crankbaits"
+      ],
+      "naturalBaits": [
+        "Live worms",
+        "Crayfish"
+      ],
       "depth": "Rocky points and ledges, 10-25 ft",
       "retrieve": "Slow finesse in cold or pressured water",
-      "bestWindow": "Morning and evening"
+      "bestWindow": "Morning and evening",
+      "softbaitColors": [
+        {
+          "color": "Green pumpkin",
+          "when": "Spring to fall, about 55-75\u00b0F, clear water. Tube or Ned rig on rock."
+        },
+        {
+          "color": "Smoke / shad",
+          "when": "Clear water, bright or overcast, when fish chase baitfish. Small soft jerkbait or grub."
+        },
+        {
+          "color": "Brown / crawdad",
+          "when": "Cool water, about 48-65\u00b0F, clear to stained. Drag a tube slowly on bottom."
+        },
+        {
+          "color": "Black",
+          "when": "Low light or stained water, including after wind or rain."
+        }
+      ],
+      "colorSourceNotes": "UNCERTAIN: no lake-specific color evidence. All colors are GENERAL angler knowledge. Listed only for Cuyamaca, where smallmouth must be released https://fishingreports.sportsmans.com/fishing-report/lake-cuyamaca/31550/ . Verify current rules."
     },
     "rainbow-trout": {
-      "lures": ["Inline spinners", "Small spoons"],
-      "naturalBaits": ["Worms", "Prepared dough bait"],
+      "lures": [
+        "Inline spinners",
+        "Small spoons"
+      ],
+      "naturalBaits": [
+        "Worms",
+        "Prepared dough bait"
+      ],
       "depth": "Release point and first shelf after a plant; deep thermocline in summer",
       "retrieve": "Slow near the bottom for dough bait; steady for spinners",
       "bestWindow": "Morning and evening",
       "season": {
-        "spring": { "months": [3, 4, 5], "lures": ["Inline spinners"], "retrieve": "Slow and steady" },
-        "winter": { "months": [11, 12, 1, 2], "lures": ["Small spoons"], "retrieve": "Slow near the bottom" }
-      }
+        "spring": {
+          "months": [
+            3,
+            4,
+            5
+          ],
+          "lures": [
+            "Inline spinners"
+          ],
+          "retrieve": "Slow and steady"
+        },
+        "winter": {
+          "months": [
+            11,
+            12,
+            1,
+            2
+          ],
+          "lures": [
+            "Small spoons"
+          ],
+          "retrieve": "Slow near the bottom"
+        }
+      },
+      "softbaitColors": [
+        {
+          "color": "Chartreuse (dough bait)",
+          "when": "Stocking season, stained water or low light. Still-fished off bottom."
+        },
+        {
+          "color": "Green (dough bait)",
+          "when": "Winter, about 50-65\u00b0F, clear to stained."
+        },
+        {
+          "color": "Orange / garlic (dough bait)",
+          "when": "Freshly stocked fish, overcast or stained water."
+        },
+        {
+          "color": "Pink (dough bait or trout worm)",
+          "when": "Clear or stained, any light; change to it when yellow-green is ignored."
+        },
+        {
+          "color": "Natural brown/red (trout worm)",
+          "when": "Clear water, pressured fish, bright light. Drop shot or light leader."
+        },
+        {
+          "color": "White (mini jig)",
+          "when": "Clear water, early and late, fish cruising shallow."
+        },
+        {
+          "color": "Grasshopper / olive (soft teaser)",
+          "when": "Cool season, clear water, small slow-retrieved jig."
+        }
+      ],
+      "colorSourceNotes": "LOCAL: Jennings staff: garlic, chartreuse, orange PowerBait and mini jigs, Apr 2026 https://www.sandiegofishreports.com/fish_reports/236930/lake-jennings-fishing-report.php ; grasshopper Atomic Teaser, Jan 2026 https://www.sandiegofishreports.com/fish_reports/234976/lake-jennings-fishing-report.php . Santee: chartreuse/green dough bait, drop-shot trout worms https://fishcaddy.com/california/san-diego-county/santee-lakes/fishing-reports ; green, Feb 2025 https://www.sandiegofishreports.com/fish_reports/221225/santee-lakes-fishing-report.php . Dixon: pink PowerBait fish, May 2025 https://library.escondido.org/m/newsflash/Archive/Item/100?arcId=278 . GENERAL: natural worm, white jig, and the clarity/light rules. No local color evidence for Murray, Cuyamaca or Wohlford trout."
     },
     "channel-catfish": {
-      "lures": ["Cut bait rigs", "Dip baits"],
-      "naturalBaits": ["Cut bait", "Chicken liver", "Stink bait"],
+      "lures": [
+        "Cut bait rigs",
+        "Dip baits"
+      ],
+      "naturalBaits": [
+        "Cut bait",
+        "Chicken liver",
+        "Stink bait"
+      ],
       "depth": "Flats and inlets at night; cover during the day",
       "retrieve": "Still-fishing on the bottom",
-      "bestWindow": "Evening into night"
+      "bestWindow": "Evening into night",
+      "softbaitColors": [
+        {
+          "color": "Salmon peach (dough bait)",
+          "when": "Cool season at trout-stocked water, fished on bottom; often an incidental catch."
+        },
+        {
+          "color": "Dark red / blood (dip worm or dough)",
+          "when": "Warm water, about 70\u00b0F+, evening and night, any clarity. Scent matters more than color."
+        }
+      ],
+      "colorSourceNotes": "LOCAL: Jennings catfish caught on salmon peach PowerBait meant for trout https://www.sandiegofishreports.com/fish_reports/234976/lake-jennings-fishing-report.php . GENERAL: dark dip baits and scent-over-color. Local reports mostly cite natural baits (keep in natural-bait rules)."
     },
     "blue-catfish": {
-      "lures": ["Cut bait rigs"],
-      "naturalBaits": ["Fresh cut bait", "Live bluegill where legal"],
+      "lures": [
+        "Cut bait rigs"
+      ],
+      "naturalBaits": [
+        "Fresh cut bait",
+        "Live bluegill where legal"
+      ],
       "depth": "Main-lake channels and humps",
       "retrieve": "Still-fishing on the bottom",
-      "bestWindow": "Evening into night"
+      "bestWindow": "Evening into night",
+      "softbaitColors": [
+        {
+          "color": "Dark red / blood (dip worm or dough)",
+          "when": "Warm water, evening and night. Secondary to cut bait."
+        }
+      ],
+      "colorSourceNotes": "UNCERTAIN: no local evidence of a softbait color. GENERAL angler knowledge only. Consider showing natural bait first."
     },
     "black-crappie": {
-      "lures": ["Small jigs", "Crappie tubes"],
-      "naturalBaits": ["Minnows"],
+      "lures": [
+        "Small jigs",
+        "Crappie tubes"
+      ],
+      "naturalBaits": [
+        "Minnows"
+      ],
       "depth": "Brush, tules and suspended schools",
       "retrieve": "Slow under a float or steady jigging",
-      "bestWindow": "Dawn and dusk"
+      "bestWindow": "Dawn and dusk",
+      "softbaitColors": [
+        {
+          "color": "White / pearl",
+          "when": "Clear water, spring shallows and dawn. 1-2 in tube or mini jig."
+        },
+        {
+          "color": "Chartreuse",
+          "when": "Stained water, overcast, or deeper fish."
+        },
+        {
+          "color": "Green",
+          "when": "Spring, about 60-70\u00b0F, around rock and brush."
+        },
+        {
+          "color": "Black/chartreuse",
+          "when": "Muddy water or pre-dawn."
+        },
+        {
+          "color": "Smoke / silver flake",
+          "when": "Clear water, bright sun, suspended fish around docks. Fish slowly."
+        }
+      ],
+      "colorSourceNotes": "LOCAL: green or white mini jigs at Wohlford's Crappie Rock in a spring report, year unclear https://fishcaddy.com/california/san-diego-county/lake-wohlford/fishing-reports ; staff note crappie jigs, best from shore pre-dawn or overcast https://www.sandiegofishreports.com/fish_reports/222308/wohlford-lake-report.php . GENERAL: other colors and clarity rules."
     },
     "bluegill": {
-      "lures": ["Tiny jigs", "Small poppers"],
-      "naturalBaits": ["Worms", "Crickets", "Mealworms"],
+      "lures": [
+        "Tiny jigs",
+        "Small poppers"
+      ],
+      "naturalBaits": [
+        "Worms",
+        "Crickets",
+        "Mealworms"
+      ],
       "depth": "Beds and shade lines",
       "retrieve": "Slow under a bobber",
-      "bestWindow": "Late morning to evening"
+      "bestWindow": "Late morning to evening",
+      "softbaitColors": [
+        {
+          "color": "Black",
+          "when": "Low light or stained water. 1 in micro plastic under a float."
+        },
+        {
+          "color": "Green pumpkin / brown",
+          "when": "Clear water, bright sun, pressured fish."
+        },
+        {
+          "color": "Chartreuse",
+          "when": "Stained water or deeper fish."
+        },
+        {
+          "color": "White",
+          "when": "Clear water, early and late, spring to fall."
+        }
+      ],
+      "colorSourceNotes": "UNCERTAIN: no lake-specific color evidence found. All GENERAL angler knowledge."
     },
     "walleye": {
-      "lures": ["Jig and minnow", "Crankbaits"],
-      "naturalBaits": ["Nightcrawlers", "Minnows"],
+      "lures": [
+        "Jig and minnow",
+        "Crankbaits"
+      ],
+      "naturalBaits": [
+        "Nightcrawlers",
+        "Minnows"
+      ],
       "depth": "Low light shallows and deep daytime edges",
       "retrieve": "Slow jigging; crankbaits along edges",
-      "bestWindow": "Low light and night"
+      "bestWindow": "Low light and night",
+      "softbaitColors": [],
+      "colorSourceNotes": "Not listed at any of the 8 lakes. No recommendation; keep your existing entry if other waters use it."
     },
     "common-carp": {
-      "lures": ["Hair rigs"],
-      "naturalBaits": ["Sweet corn", "Dough ball", "Boilies"],
+      "lures": [
+        "Hair rigs"
+      ],
+      "naturalBaits": [
+        "Sweet corn",
+        "Dough ball",
+        "Boilies"
+      ],
       "depth": "Warm shallow flats and inlets",
       "retrieve": "Still-fishing on the bottom",
-      "bestWindow": "Morning and late afternoon"
+      "bestWindow": "Morning and late afternoon",
+      "softbaitColors": [
+        {
+          "color": "Corn yellow (soft imitation corn or dough)",
+          "when": "Warm months, clear to muddy, still-fished on bottom."
+        },
+        {
+          "color": "Tan / natural (dough)",
+          "when": "Clear water, wary fish."
+        }
+      ],
+      "colorSourceNotes": "UNCERTAIN: no local color evidence. GENERAL angler knowledge."
     },
     "redear-sunfish": {
-      "lures": ["Small jigs"],
-      "naturalBaits": ["Nightcrawlers", "Red worms", "Crayfish tails"],
+      "lures": [
+        "Small jigs"
+      ],
+      "naturalBaits": [
+        "Nightcrawlers",
+        "Red worms",
+        "Crayfish tails"
+      ],
       "depth": "Shell beds and brush, 2-20 ft",
       "retrieve": "Slow on the bottom",
-      "bestWindow": "Morning to afternoon"
+      "bestWindow": "Morning to afternoon",
+      "softbaitColors": [
+        {
+          "color": "Natural worm red-brown",
+          "when": "Spring to summer, clear to stained. Tiny worm fished slowly on bottom."
+        },
+        {
+          "color": "Motor oil / amber",
+          "when": "Clear water, bright light, bottom-fished micro grub."
+        }
+      ],
+      "colorSourceNotes": "UNCERTAIN: no local color evidence. GENERAL angler knowledge. Redear feed mostly on bottom; natural bait is usually the better suggestion."
     },
     "sturgeon": {
-      "lures": ["Heavy bottom rigs"],
-      "naturalBaits": ["Shrimp", "Clams"],
+      "lures": [
+        "Heavy bottom rigs"
+      ],
+      "naturalBaits": [
+        "Shrimp",
+        "Clams"
+      ],
       "depth": "Deep channels and flats",
       "retrieve": "Still-fishing on the bottom",
-      "bestWindow": "Low light and night"
+      "bestWindow": "Low light and night",
+      "softbaitColors": [],
+      "colorSourceNotes": "Intentionally empty: do not suggest targeting. CDFW rule text bars take of white sturgeon in inland waters outside listed open areas https://nrm.dfg.ca.gov/FileHandler.ashx?DocumentID=228181&inline= (emergency-rule version; verify current 14 CCR 5.78). Cuyamaca requires immediate release of incidental catches https://fishingreports.sportsmans.com/fishing-report/lake-cuyamaca/31550/ ."
     }
+  },
+  "defaultSoftbaitColors": [
+    {
+      "color": "Natural forage colors",
+      "when": "Match local baitfish, crawfish and insects"
+    },
+    {
+      "color": "Chartreuse",
+      "when": "Stained water or low light"
+    },
+    {
+      "color": "Black/blue",
+      "when": "Muddy water or low light"
+    }
+  ],
+  "softbaitColorResearch": {
+    "sourceFile": "softbaitColors.json",
+    "note": "Color palettes researched per species; sourceNotes on each species record local vs general evidence and uncertainty."
   }
 }
