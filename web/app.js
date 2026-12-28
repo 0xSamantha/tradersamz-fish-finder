@@ -1855,7 +1855,12 @@ function renderBitePlanner() {
       ? h('ul', { class: 'list small', style: { marginTop: '10px' } }, ...lure.explanation.map((reason) => h('li', { text: reason })))
       : null,
     lure.colorSourceNotes
-      ? h('p', { class: 'small muted', style: { marginTop: '10px' }, text: `Color research: ${lure.colorSourceNotes}` })
+      ? h(
+          'div',
+          { class: 'detail-panel', style: { marginTop: '12px' } },
+          h('h4', { class: 'mini-title', text: 'Softbait color research & sources' }),
+          h('p', { class: 'small muted', text: lure.colorSourceNotes }),
+        )
       : null,
   );
 

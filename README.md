@@ -152,8 +152,8 @@ called general in the caveats instead of pretending to be local.
 
 ## Additive research and bite planner (feature-flagged)
 
-Everything below is off by default so existing behavior is unchanged. Turn features on with
-`FISH_FINDER_FLAGS` (comma-separated, or `all`):
+The Bite planner (`forecast_v2`) is on by default. The admin, import and catch-log features are off
+until enabled with `FISH_FINDER_FLAGS` (comma-separated, or `all`):
 
 ```bash
 FISH_FINDER_FLAGS=forecast_v2,refresh_research,report_import,catch_log npm start

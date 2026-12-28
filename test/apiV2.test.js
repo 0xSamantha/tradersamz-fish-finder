@@ -40,10 +40,16 @@ const fetchImpl = async (url) => {
 
 const AUTH = { Authorization: 'Bearer secret' };
 
-test('new endpoints and writes are disabled by default', async () => {
+test('bite planner is on by default while admin and write features stay gated', async () => {
   const { server, base } = await startServer({ env: {} });
   try {
-    for (const path of ['/api/forecast/v2?lake=santee', '/api/reports?lake=santee', '/api/catch-log', '/api/tuning', '/api/sources']) {
+    const v2 = await fetch(`${base}/api/forecast/v2?lake=santee&species=rainbow-trout&date=2026-12-28`);
+    assert.equal(v2.status, 200);
+    const v2Body = await v2.json();
+    assert.ok(v2Body.lure.softbaitColors.length > 0);
+    assert.ok(v2Body.lure.colorSourceNotes);
+
+    for (const path of ['/api/reports?lake=santee', '/api/catch-log', '/api/tuning', '/api/sources']) {
       const res = await fetch(`${base}${path}`);
       assert.equal(res.status, 404, `${path} should be gated off`);
       const body = await res.json();
@@ -54,8 +60,10 @@ test('new endpoints and writes are disabled by default', async () => {
       assert.equal(res.status, 404, `POST ${path} should be gated off`);
     }
     const health = await fetch(`${base}/api/health`).then((res) => res.json());
-    assert.equal(health.features.forecast_v2, false);
+    assert.equal(health.features.forecast_v2, true);
     assert.equal(health.features.refresh_research, false);
+    assert.equal(health.features.report_import, false);
+    assert.equal(health.features.catch_log, false);
   } finally {
     await stopServer(server);
   }

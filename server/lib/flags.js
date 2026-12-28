@@ -1,5 +1,5 @@
 export const FEATURE_FLAGS = {
-  forecast_v2: false,
+  forecast_v2: true,
   refresh_research: false,
   report_import: false,
   catch_log: false,
