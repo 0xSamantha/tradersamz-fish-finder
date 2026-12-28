@@ -77,6 +77,7 @@ function staticApiPaths(path) {
   const params = new URLSearchParams(query);
   const today = todayIso();
 
+  if (route === '/api/health') return ['./api/health.json'];
   if (route === '/api/lakes') return ['./api/lakes.json'];
   if (route === '/api/today') return [`./api/today/${today}.json`, './api/today.json'];
 
@@ -86,6 +87,12 @@ function staticApiPaths(path) {
   if (route === '/api/forecast') {
     const lake = params.get('lake');
     return lake ? [`./api/forecast/${lake}/${today}.json`, `./api/forecast/${lake}.json`] : [];
+  }
+
+  if (route === '/api/forecast/v2') {
+    const lake = params.get('lake');
+    const species = params.get('species') || 'all';
+    return lake ? [`./api/v2/${lake}/${species}.json`, `./api/v2/${lake}/all.json`] : [];
   }
 
   if (route === '/api/research') {

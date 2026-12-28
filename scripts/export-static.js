@@ -75,6 +75,7 @@ async function main() {
     const lakesBody = await get('/api/lakes');
     const lakeIds = lakesBody.lakes.map((lake) => lake.id);
     await writeJson('api/lakes.json', lakesBody);
+    await writeJson('api/health.json', await get('/api/health'));
 
     const speciesByLake = new Map();
     for (const id of lakeIds) {
@@ -90,6 +91,13 @@ async function main() {
         if (entry.species?.id) species.add(entry.species.id);
       }
       speciesByLake.set(id, [...species]);
+      await writeJson(`api/v2/${id}/all.json`, await get(`/api/forecast/v2?lake=${encodeURIComponent(id)}`));
+      for (const speciesId of speciesByLake.get(id)) {
+        await writeJson(
+          `api/v2/${id}/${speciesId}.json`,
+          await get(`/api/forecast/v2?lake=${encodeURIComponent(id)}&species=${encodeURIComponent(speciesId)}`),
+        );
+      }
     }
 
     const today = todayIso();

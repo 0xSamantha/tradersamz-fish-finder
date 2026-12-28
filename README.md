@@ -45,8 +45,9 @@ PORT=3001 npm start
 The dashboard is published at <https://0xsamantha.github.io/tradersamz-fish-finder/>.
 Pages is static-only, so `.github/workflows/pages.yml` runs `node scripts/export-static.js`
 on every push and once a day. The script starts the real server on a loopback port,
-crawls the endpoints the UI uses (`/api/lakes`, `/api/today`, `/api/forecast`,
-`/api/research`), and writes the JSON beside a copy of `web/` in `_site/`. The page asks
+crawls the endpoints the UI uses (`/api/health`, `/api/lakes`, `/api/today`,
+`/api/forecast`, `/api/forecast/v2` and `/api/research`), and writes the JSON beside a copy of `web/`
+in `_site/`. The page asks
 `/api/*` first and falls back to those pre-rendered files, so the same `web/app.js` works
 against the Node server locally and on Pages.
 
